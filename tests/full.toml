@@ -67,8 +67,8 @@ files = [
 ]
 
 [expect.contains]
-"README.md" = ['src="docs/images/logo.svg"']
-"docs/index.md" = ['src="images/logo.svg"']
+"README.md" = ['src="docs/images/logo.svg"', "cargo install --locked full-example"]
+"docs/index.md" = ['src="images/logo.svg"', "cargo install --locked full-example"]
 ".github/workflows/docs.yaml" = [
   "jdx/mise-action@v5",
   "on:\n  pull_request:",
@@ -90,9 +90,10 @@ files = [
 # The MSRV job reads this value from Cargo.toml, so the two have to
 # agree — and they are rendered from different answers in different files.
 ".github/workflows/ci.yaml" = [
-  "cargo llvm-cov nextest --profile ci --lcov --output-path lcov.info",
+  "mise exec -- cargo clippy --locked --all-targets --all-features -- -D warnings",
+  "cargo llvm-cov nextest --locked --profile ci --lcov --output-path lcov.info",
   "jdx/mise-action@v5",
-  "jdx/mr-boxington-action@v1", "run: mbx check --all-targets", "mbx build --locked", "cache-generation: lint-v1", "cache-generation: pr-build-${{ matrix.build.target }}-v1",
+  "jdx/mr-boxington-action@v1", "run: mbx check --locked --all-targets", "mbx build --locked", "cache-generation: lint-v1", "cache-generation: pr-build-${{ matrix.build.target }}-v1",
   "🧓 MSRV", "rust-version", "id-token: write", "  prerelease:", "name: 🚀 Development prerelease", "ref: ${{ github.sha }}", "if: github.event_name == 'pull_request'",
   "    uses: ./.github/workflows/publish-release.yaml\n    # Environment secrets also require forwarding across workflow_call.\n    secrets: inherit\n    with:",
   "      matrix:\n        build:\n          - { label: linux-amd64, target: x86_64-unknown-linux-gnu, runner: ubuntu-latest, cross: true }",

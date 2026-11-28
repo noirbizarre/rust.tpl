@@ -29,7 +29,7 @@
 ## Installation
 
 ```bash
-cargo install full-example
+cargo install --locked full-example
 ```
 
 ```bash

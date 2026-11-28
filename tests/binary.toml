@@ -47,9 +47,11 @@ files = [
 ]
 # The binary does not depend on a library crate that does not exist.
 "src/main.rs" = ["mod error;", "fn run()"]
-"mise.toml" = ["[tasks.cli]", "[tasks.man]"]
+"mise.toml" = ["[tasks.cli]", "[tasks.man]", 'run = "cargo install --locked --path . --force"', 'run = "cargo build"', 'run = "cargo nextest run"', 'run = "cargo clippy --all-targets --all-features -- -D warnings"']
+"README.md" = ["cargo install --locked binary-example"]
+"CONTRIBUTING.md" = ["Commit `Cargo.lock`", "cargo generate-lockfile"]
 ".github/workflows/publish-release.yaml" = ["Build and stage the asset", 'release/bx${EXT:-}', "Publish to crates.io", "if: startsWith(inputs.ref || github.ref, 'refs/tags/')"]
-".github/workflows/ci.yaml" = ["if: github.event_name == 'pull_request'", "cargo build --locked"]
+".github/workflows/ci.yaml" = ["if: github.event_name == 'pull_request'", "cargo build --locked", "mise exec -- cargo clippy --locked --all-targets --all-features -- -D warnings", "cargo llvm-cov nextest --locked --profile ci"]
 
 [expect.lacks]
 "Cargo.toml" = ["[lib]"]

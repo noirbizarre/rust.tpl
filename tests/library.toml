@@ -48,6 +48,7 @@ files = [
 "README.md" = ["cargo add library-example"]
 # crates.io is the whole release: no build matrix to wait for.
 ".github/workflows/publish-release.yaml" = ["Publish to crates.io"]
+".github/workflows/ci.yaml" = ["run: mise run lint", "cargo llvm-cov nextest --profile ci", "run: cargo check --all-targets"]
 
 [expect.lacks]
 "Cargo.toml" = [
@@ -74,7 +75,7 @@ files = [
 "AGENTS.md" = ["main.rs", "cli.rs"]
 "CONTRIBUTING.md" = ["mise run cli", "attach the binaries"]
 "README.md" = ["--help", "cargo install", "Or download a binary"]
-".github/workflows/ci.yaml" = ["tag: development", "build-release.yaml"]
+".github/workflows/ci.yaml" = ["tag: development", "build-release.yaml", "--locked"]
 
 [commands]
 rendered = [

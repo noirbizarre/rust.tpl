@@ -75,6 +75,7 @@ files = [
 ]
 # Not a binary, not published: the release workflow gh-ship waits on is a no-op.
 ".github/workflows/publish-release.yaml" = ["Nothing to publish"]
+".github/workflows/ci.yaml" = ["run: mise run lint", "cargo llvm-cov nextest --profile ci", "run: cargo check --all-targets"]
 
 [expect.lacks]
 # A virtual manifest: no package, no targets, no binary-only metadata, no CLI
@@ -95,7 +96,7 @@ files = [
   "📦 crates.io",
 ]
 "mise.toml" = ["[tasks.cli]", "[tasks.setup]", "[tasks.man]"]
-".github/workflows/ci.yaml" = ["tag: development", "build-release.yaml"]
+".github/workflows/ci.yaml" = ["tag: development", "build-release.yaml", "--locked"]
 
 [commands]
 before = ["cargo new crates/example --name example --vcs none"]

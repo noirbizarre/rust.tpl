@@ -123,7 +123,7 @@ run = "cargo run --bin minimal-example --"
 
 [tasks.setup]
 description = "Install minimal-example locally, into ~/.cargo/bin"
-run = "cargo install --path . --force"
+run = "cargo install --locked --path . --force"
 
 # --- Release ----------------------------------------------------------------
 

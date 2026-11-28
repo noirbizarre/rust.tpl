@@ -122,7 +122,7 @@ run = "cargo run --bin bx --"
 
 [tasks.setup]
 description = "Install bx locally, into ~/.cargo/bin"
-run = "cargo install --path . --force"
+run = "cargo install --locked --path . --force"
 
 [tasks.man]
 description = "Collect the generated man page and shell completions into dist/"
