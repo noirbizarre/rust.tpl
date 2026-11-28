@@ -145,7 +145,7 @@ run = "cargo run --bin full-example --"
 
 [tasks.setup]
 description = "Install full-example locally, into ~/.cargo/bin"
-run = "cargo install --path . --force"
+run = "cargo install --locked --path . --force"
 
 [tasks.man]
 description = "Collect the generated man page and shell completions into dist/"

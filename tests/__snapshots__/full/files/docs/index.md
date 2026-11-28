@@ -5,7 +5,7 @@ Every optional slot turned on
 ## Installation
 
 ```bash
-cargo install full-example
+cargo install --locked full-example
 ```
 
 Or download a binary for your platform from the

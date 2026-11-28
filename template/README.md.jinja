@@ -40,7 +40,7 @@
 {% if has_bin %}
 {%- if publish %}
 ```bash
-cargo install {{ crate }}
+cargo install --locked {{ crate }}
 ```
 {% endif %}
 {%- if homebrew %}

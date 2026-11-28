@@ -24,7 +24,7 @@
 ## Installation
 
 ```bash
-cargo install binary-example
+cargo install --locked binary-example
 ```
 
 Or download a binary for your platform from the

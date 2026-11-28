@@ -101,7 +101,13 @@ jobs:
         run: prek run --all-files --show-diff-on-failure
 
       - name: Lint Rust
+{%- endraw %}
+{%- if has_bin %}
+        run: mise exec -- cargo clippy --locked --all-targets --all-features -- -D warnings
+{%- else %}
         run: mise run lint
+{%- endif %}
+{%- raw %}
 
       # Check the release configuration and its workflows before release day.
       - name: Install gh-ship
@@ -177,7 +183,9 @@ jobs:
           LLVM_PROFILE_FILE_NAME: ${{ runner.os == 'macOS' && '%m.profraw' || '%m-%b.profraw' }}
           # %b requires a build ID in each instrumented binary; Darwin keeps its native linker settings.
           RUSTFLAGS: ${{ runner.os == 'Windows' && '-C link-arg=/build-id' || runner.os == 'Linux' && '-C link-arg=-Wl,--build-id=sha1' || '' }}
-        run: cargo llvm-cov nextest --profile ci --lcov --output-path lcov.info
+{%- endraw %}
+        run: cargo llvm-cov nextest{% if has_bin %} --locked{% endif %} --profile ci --lcov --output-path lcov.info
+{%- raw %}
 
       # Debug runs need raw inputs even when a corrupt profile prevents generating lcov.info.
       - name: Upload coverage artifacts
@@ -261,7 +269,7 @@ jobs:
       # consuming the library, not about developing it.
       - name: Check
 {%- endraw %}
-        run: {{ 'mbx' if mbx else 'cargo' }} check --all-targets
+        run: {{ 'mbx' if mbx else 'cargo' }} check{% if has_bin %} --locked{% endif %} --all-targets
 {%- raw %}
 {%- endraw %}
 {%- endif %}

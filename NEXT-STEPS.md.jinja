@@ -9,6 +9,9 @@
 {%- else -%}
 - Install rustup and let it install the channel and components in `rust-toolchain.toml`; mise does not manage Rust.
 {%- endif %}
+{% if has_bin -%}
+- Run `cargo generate-lockfile` and commit `Cargo.lock`; binary CI and installation use `--locked`.
+{% endif -%}
 - Prek installs Commitizen with Emotional in an isolated Python environment for commit-message validation.
 
 ## Before your first push
