@@ -1,5 +1,8 @@
 # A raster wordmark takes precedence over an SVG icon for hero branding.
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "mixed-example"
 description = "Raster wordmark with SVG icon"
 logos = ["icon", "raster-wordmark"]

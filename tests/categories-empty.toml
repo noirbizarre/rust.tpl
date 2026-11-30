@@ -1,5 +1,8 @@
 # An explicitly empty selection must override the shape-dependent default.
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "categories-empty"
 description = "No Cargo categories"
 categories = []

@@ -1,4 +1,7 @@
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "token-library-example"
 description = "Token authentication for source-only publication"
 kind = "library"

@@ -74,9 +74,25 @@ to set `kind` instead.
 
 A few of these deserve a note:
 
-- **`copyright_year`** is a question, not a clock read. Rendering is
-  deterministic by design, so the template has no access to the current date —
-  and a copyright notice records the year of first publication anyway.
+- **Identity defaults** prefill interactive prompts from the project and Git
+  configuration:
+  - `crate`: `remote.name`, falling back to `dir.name`.
+  - `owner`: `remote.owner`, then Git `github.owner`, then the OS login name
+    (`user.name`).
+  - `author`: Git `user.name`.
+  - `copyright_holder`: the resolved `author` answer.
+  - `copyright_year`: the current UTC year (`now.year`).
+
+  This template requires git-tpl 0.20.0 or newer.
+  Machine-seeded defaults only apply to interactive prompts. Noninteractive
+  use (`--defaults`, including template tests) must explicitly supply `crate`,
+  `owner`, `author`, and `copyright_year`, as well as `description`.
+  Accepted answers are recorded and reused on updates, so the copyright year
+  stays at its initial value rather than advancing automatically.
+
+  `copyright_year` is now a string, as required by git-tpl's machine-seeded
+  defaults. Before updating an existing project with an integer year answer,
+  quote it in `.config/git.tpl.toml`, for example `copyright_year = "2026"`.
 - **`targets`** is a `multi_choice` over `data/targets.toml`, which also carries
   the runner, asset name, `cross` flag and executable extension each target
   needs in the PR and publication matrices.

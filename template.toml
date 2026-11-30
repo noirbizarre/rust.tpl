@@ -1,3 +1,4 @@
+#:schema https://noirbizarre.github.io/git-tpl/template.schema.json
 # rust.tpl — the base stack for noirbizarre's Rust projects.
 #
 # What this template owns is deliberately bounded: the toolchain, the hooks,
@@ -16,6 +17,7 @@
 # additions across updates.
 
 name = "rust"
+minimum_version = "0.20.0"
 description = "Rust project base stack: mise, prek, git-cliff, gh-ship, CI and publication"
 
 # An undeclared name in a rendered file is an error, not an empty string.
@@ -38,6 +40,7 @@ note_file = "NEXT-STEPS.md.jinja"
 type = "string"
 prompt = "Crate name"
 help = "Also the GitHub repository name. Lowercase, dash-separated."
+default_from = "{{ remote.name | default(dir.name) }}"
 # Anchored, and no leading/trailing dash: this string becomes a crate name, a
 # binary name, a URL path and a Rust identifier (via `lib_name`), and each of
 # those rejects a different subset of what a looser pattern would allow.
@@ -52,29 +55,26 @@ help = "Used in Cargo.toml, the README tagline and the documentation site."
 [questions.owner]
 type = "string"
 prompt = "GitHub owner"
-default = "noirbizarre"
+default_from = "{{ remote.owner | default(git.github.owner) | default(user.name) }}"
 
 [questions.author]
 type = "string"
 prompt = "Cargo `authors` entry"
-default = "Axel H. <noirbizarre@gmail.com>"
+default_from = "git:user.name"
 
 [questions.copyright_holder]
 type = "string"
 prompt = "Copyright holder"
 help = "Appears in LICENSE and the documentation footer."
-default = "Axel H."
+default = "{{ author }}"
 
-# Rendering is clock-free by design (ADR-006: no runtime context, so that the
-# same template revision and the same answers always produce the same tree).
-# The copyright year therefore cannot be read from a clock and has to be asked.
-# It is stored in `.config/git.tpl.toml`, so it survives every update — and
-# never advances on its own, which is correct: the year of first publication
-# is what a copyright notice records.
+# The current UTC year only seeds the interactive prompt. Accepting it records
+# an ordinary answer in `.config/git.tpl.toml`, so updates retain the year of
+# first publication rather than advancing it automatically.
 [questions.copyright_year]
-type = "integer"
+type = "string"
 prompt = "Copyright year"
-default = 2026
+default_from = "{{ now.year }}"
 
 [questions.kind]
 type = "choice"

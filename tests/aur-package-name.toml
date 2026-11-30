@@ -1,5 +1,6 @@
 # AUR identity must not rename the executable or claim an unrelated package.
 [answers]
+copyright_year = "2026"
 crate = "bee"
 description = "A headless agent"
 owner = "noirbizarre"

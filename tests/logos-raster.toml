@@ -1,5 +1,8 @@
 # Raster wordmark wins over the raster icon, regardless of answer order.
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "raster-example"
 description = "Raster branding"
 logos = ["raster-icon", "raster-wordmark"]

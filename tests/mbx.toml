@@ -1,6 +1,9 @@
 # A library must get the same native integration as a binary, with inner mise
 # expressions intact rather than evaluated by the outer template renderer.
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "cached-library"
 description = "A library with optional build caching"
 kind = "library"

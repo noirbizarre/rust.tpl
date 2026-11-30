@@ -1,5 +1,8 @@
 # Token contents access must coexist with crates.io OIDC in publisher and caller.
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "token-publish-example"
 description = "Token authentication with crates.io"
 kind = "library-and-binary"

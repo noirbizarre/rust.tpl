@@ -1,4 +1,7 @@
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "readme-branding"
 description = "Branding without a documentation site"
 logos = ["icon", "wordmark"]
