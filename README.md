@@ -87,7 +87,7 @@ A few of these deserve a note:
   - `copyright_holder`: the resolved `author` answer.
   - `copyright_year`: the current UTC year (`now.year`).
 
-  This template requires git-tpl 0.20.0 or newer.
+  This template requires git-tpl 0.20.1 or newer.
   Machine-seeded defaults only apply to interactive prompts. Noninteractive
   use (`--defaults`, including template tests) must explicitly supply `crate`,
   `owner`, `author`, and `copyright_year`, as well as `description`.
@@ -95,8 +95,9 @@ A few of these deserve a note:
   stays at its initial value rather than advancing automatically.
 
   `copyright_year` is now a string, as required by git-tpl's machine-seeded
-  defaults. Before updating an existing project with an integer year answer,
-  quote it in `.config/git.tpl.toml`, for example `copyright_year = "2026"`.
+  defaults. On update, git-tpl automatically converts saved integer year answers
+  to strings and saves the converted answer in `.config/git.tpl.toml`; no manual
+  quoting is needed. Explicit answer files must supply a string year.
 - **`targets`** is a `multi_choice` over `data/targets.toml`, which also carries
   the runner, asset name, `cross` flag and executable extension each target
   needs in the PR and publication matrices.

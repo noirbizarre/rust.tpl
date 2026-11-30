@@ -17,7 +17,7 @@
 # additions across updates.
 
 name = "rust"
-minimum_version = "0.20.0"
+minimum_version = "0.20.1"
 description = "Rust project base stack: mise, prek, git-cliff, gh-ship, CI and publication"
 
 # An undeclared name in a rendered file is an error, not an empty string.
