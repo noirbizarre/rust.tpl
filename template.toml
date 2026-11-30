@@ -89,10 +89,11 @@ help = "What the generated project builds."
 choices = [
   { value = "binary", label = "Binary only", help = "src/main.rs and the CLI modules, no library crate" },
   { value = "library", label = "Library only", help = "src/lib.rs, no binary, no CLI dependencies, no binary packaging" },
-  { value = "library-and-binary", label = "Library + binary", help = "A public library and a thin CLI over it" },
+  { value = "library+binary", label = "Library + binary", help = "A public library and a thin CLI over it" },
   { value = "workspace", label = "Cargo workspace", help = "A virtual manifest: no root src/, add member crates by hand" },
 ]
-default = "library-and-binary"
+default = "library+binary"
+legacy = { library-and-binary = "library+binary" }
 
 [questions.keywords]
 type = "string"
@@ -319,8 +320,8 @@ category_choices = "{{ data.crates_io_categories.category_slugs | map(attribute=
 # `kind` is read directly nowhere else, so a fifth shape changes these and not
 # thirty files.
 is_workspace = "{{ kind == 'workspace' }}"
-has_bin = "{{ kind in ['binary', 'library-and-binary'] }}"
-has_lib = "{{ kind in ['library', 'library-and-binary'] }}"
+has_bin = "{{ kind in ['binary', 'library+binary'] }}"
+has_lib = "{{ kind in ['library', 'library+binary'] }}"
 
 # Cargo turns dashes into underscores for the library's Rust identifier, and
 # doing it here means the two can never disagree.
