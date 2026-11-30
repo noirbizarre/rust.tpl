@@ -78,8 +78,8 @@ default_from = "{{ now.year }}"
 
 [questions.kind]
 type = "choice"
-prompt = "Project shape"
-help = "What the generated project builds. Everything else (targets, files, dependencies, packaging) follows from it."
+prompt = "Project kind"
+help = "What the generated project builds."
 choices = [
   { value = "binary", label = "Binary only", help = "src/main.rs and the CLI modules, no library crate" },
   { value = "library", label = "Library only", help = "src/lib.rs, no binary, no CLI dependencies, no binary packaging" },
@@ -104,11 +104,7 @@ default = "{{ ['command-line-utilities', 'development-tools'] if has_bin else ['
 [questions.bin_name]
 type = "string"
 prompt = "Binary name"
-help = """
-Usually the crate name. Hosts sometimes mandate another: `git tpl` only \
-resolves to a binary named `git-tpl`, and `gh` extensions must be named \
-`gh-<something>`.\
-"""
+help = "Usually the crate name"
 default = "{{ crate }}"
 # Only a project that builds a binary has one to name. A workspace root has no
 # single binary (each member names its own) and a library has none at all.
@@ -124,7 +120,7 @@ default_when_skipped = true
 [questions.mbx]
 type = "boolean"
 prompt = "Use Mr Boxington (mbx) for Cargo builds?"
-help = "Native mise integration requires mise 2026.9.2+. Adds local caching and compilation scheduling without migrating CI cache backends."
+help = "Adds local caching and compilation scheduling using native mise integration"
 default = false
 
 [questions.msrv]
@@ -148,12 +144,7 @@ default_when_skipped = true
 [questions.man_pages]
 type = "boolean"
 prompt = "Generate man pages and shell completions at build time?"
-help = """
-Adds `build.rs` (clap_mangen + clap_complete) and a `mise run man` task \
-collecting the output into `dist/`. Only meaningful for a CLI users invoke \
-through `man <bin> --help` — a `git-*` subcommand is the clearest example, \
-since Git rewrites its own `--help` into exactly that.\
-"""
+help = "Adds `build.rs` (clap_mangen + clap_complete) and a `mise run man` task"
 default = false
 # Pages are generated for a binary; a library or a workspace root has none.
 when = "{{ has_bin }}"
@@ -162,19 +153,17 @@ default_when_skipped = true
 [questions.gh_ship_token_mode]
 type = "choice"
 prompt = "How should gh-ship authenticate?"
-help = "app: gh-ship mints and refreshes GitHub App tokens. token: use a SHIP_TOKEN PAT or the workflow's GitHub token, without an App."
-choices = ["app", "token"]
+help = "See https://noirbizarre.github.io/gh-ship/workflows/#tokens"
+choices = [
+  { value = "app", label = "GitHub App", help = "gh-ship mints and refreshes GitHub App tokens" },
+  { value = "token", label = "Personal access token", help = "Use a SHIP_TOKEN PAT or the workflow's GitHub token, without an App" },
+]
 default = "app"
 
 [questions.publish]
 type = "boolean"
 prompt = "Publish to crates.io?"
-help = """
-Adds a Trusted Publishing job to the publish workflow. Answer no for anything \
-distributed only as a `gh` extension or a system package — `publish = false` \
-then goes into Cargo.toml so a stray `cargo publish` cannot create a second \
-install path.\
-"""
+help = "Adds a Trusted Publishing job to the publish workflow."
 default = true
 
 [questions.logos]
@@ -232,7 +221,7 @@ default_when_skipped = true
 [questions.rolling_prerelease]
 type = "boolean"
 prompt = "Publish successful main CI binaries as a development prerelease?"
-help = "Maintains a development prerelease with raw binaries, checksums and source SHA labels; stable releases stay separate."
+help = "Maintains a development prerelease with raw binaries, checksums and source SHA label."
 default = false
 when = "{{ has_bin }}"
 default_when_skipped = true
@@ -240,14 +229,7 @@ default_when_skipped = true
 [questions.archive]
 type = "boolean"
 prompt = "Also publish a tar.gz per Unix target, in the native package layout?"
-help = """
-Adds `<crate>_<tag>_<asset>.tar.gz` next to each raw Unix binary, laid out as \
-a prefix (`bin/`, `share/doc/`, and `share/man`, completions and \
-`lib/systemd/user` when the project has them) so unpacking it at `/usr/local` \
-is an install. Built reproducibly. The Homebrew formula and AUR package then \
-install from it, which is how they get man pages and completions. Windows \
-keeps its bare `.exe`.\
-"""
+help = "Adds packaged `tar.gz` archives. The Homebrew formula and AUR package then install from it."
 default = false
 when = "{{ has_bin }}"
 default_when_skipped = true
@@ -255,11 +237,7 @@ default_when_skipped = true
 [questions.service]
 type = "boolean"
 prompt = "Ship a systemd user unit?"
-help = """
-Renders `packaging/systemd/<crate>.service`, a package-owned user unit for a \
-binary that runs as a daemon. It goes into the archive and the AUR package. \
-Edit the skeleton: `ExecStart` assumes the binary takes no subcommand.\
-"""
+help = "Adds a skeleton `packaging/systemd/<crate>.service` systemd unit"
 default = false
 when = "{{ has_bin }}"
 default_when_skipped = true
@@ -275,11 +253,7 @@ default_when_skipped = true
 [questions.homebrew]
 type = "boolean"
 prompt = "Publish a Homebrew formula?"
-help = """
-Renders a formula skeleton and a workflow that pushes it to a tap on every \
-release, deriving checksums from the published assets themselves. You still \
-create and own the tap repository, and a `TAP_TOKEN` secret scoped to it.\
-"""
+help = "Renders a formula skeleton and a workflow that pushes it to a tap on every release"
 default = false
 # A formula installs a binary.
 when = "{{ has_bin }}"
@@ -296,11 +270,7 @@ default_when_skipped = true
 [questions.aur]
 type = "boolean"
 prompt = "Publish an AUR package (prebuilt binary)?"
-help = """
-Renders a prebuilt PKGBUILD and a workflow that pushes it to the AUR on every \
-release. You still own the AUR account and its `AUR_SSH_PRIVATE_KEY`. A \
-source-build package is a natural follow-up, not rendered here.\
-"""
+help = "Renders a prebuilt PKGBUILD and a workflow that pushes it to the AUR on every release."
 default = false
 # A `-bin` package ships a binary.
 when = "{{ has_bin }}"
@@ -309,7 +279,7 @@ default_when_skipped = true
 [questions.aur_package_name]
 type = "string"
 prompt = "AUR package name"
-help = "The complete package name (default: <crate>-bin), independent of the executable and release assets. Overrides do not infer provides/conflicts; declare required relationships in the project-specific PKGBUILD section."
+help = "The complete package name (default: <crate>-bin), independent of the executable and release assets."
 default = "{{ crate }}-bin"
 pattern = "^[a-z0-9][a-z0-9@._+-]*$"
 when = "{{ aur }}"
