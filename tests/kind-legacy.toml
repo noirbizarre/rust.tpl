@@ -1,13 +1,16 @@
 # Reuse a recorded old kind rather than overriding it with a current answer.
+[answers]
+copyright_year = "2026"
+
 [migration]
-from = "7588db55ccbd3c6141300438096e9402c34ebd41"
+from = "40bcd3aa7cc1e02aa271a2800a071d338efc8945"
 
 [migration.answers]
 crate = "kind-legacy"
 description = "Migrate a saved library and binary kind"
 owner = "example"
 author = "Example Author"
-copyright_year = "2026"
+copyright_year = 2026
 kind = "library-and-binary"
 docs = false
 msrv = false
