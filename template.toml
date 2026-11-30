@@ -34,6 +34,12 @@ strict = true
 # Printed after initialization; keep this top-level, before any TOML table.
 note_file = "NEXT-STEPS.md.jinja"
 
+[files]
+"docs/images/icon.svg" = { once = true }
+"docs/images/logo.svg" = { once = true }
+"docs/images/icon.png" = { once = true }
+"docs/images/logo.png" = { once = true }
+
 # --- Identity ---------------------------------------------------------------
 
 [questions.crate]
