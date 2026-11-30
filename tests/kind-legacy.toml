@@ -1,7 +1,4 @@
-# Reuse a recorded old kind rather than overriding it with a current answer.
-[answers]
-copyright_year = "2026"
-
+# Reuse recorded answers to exercise both choice and scalar type migration.
 [migration]
 from = "40bcd3aa7cc1e02aa271a2800a071d338efc8945"
 
@@ -20,6 +17,7 @@ publish = false
 files = ["src/main.rs", "src/lib.rs", "src/cli.rs"]
 
 [expect.context.equals]
+copyright_year = "2026"
 kind = "library+binary"
 has_bin = true
 has_lib = true

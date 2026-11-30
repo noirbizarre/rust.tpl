@@ -49,7 +49,7 @@ url_api = "https://api.github.com/repos/cargo-bins/cargo-binstall/releases/asset
 provenance = "github-attestations"
 
 [[tools."cargo:git-tpl"]]
-version = "0.20.0"
+version = "0.20.1"
 backend = "cargo:git-tpl"
 specifiers = ["latest"]
 
