@@ -1,5 +1,8 @@
 # Omission exercises the empty default with a documentation site enabled.
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "unbranded"
 description = "Default branding"
 docs = true

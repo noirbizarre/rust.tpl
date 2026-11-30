@@ -9,7 +9,7 @@ typos = "latest"
 actionlint = "latest"
 # Bare `shellcheck` resolves to `asdf:shellcheck`, which writes no lockfile
 # URLs — `mise install --locked` (what mise-action runs) fails on it.
-"aqua:koalaman/shellcheck" = "latest"
+shellcheck = "latest"
 # Needed by the `cargo:` backend below, or it builds from source instead.
 cargo-binstall = "latest"
 "cargo:git-tpl" = "latest"

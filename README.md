@@ -43,14 +43,14 @@ fail CI or block coverage uploads to Codecov.
 ## Project shapes
 
 One answer, `kind`, picks what the project builds, and everything else follows
-from it. The default is `library-and-binary`, which is what this template
+from it. The default is `library+binary`, which is what this template
 rendered before `kind` existed.
 
 | `kind` | Renders | Does not render |
 |---|---|---|
 | `binary` | `src/main.rs`, `src/cli.rs`, `src/error.rs` (private to the binary), CLI dependencies, per-target release assets, binary packaging | `src/lib.rs`, any public library API, an explicit `[lib]` |
 | `library` | `src/lib.rs`, `src/error.rs`, a release workflow that only publishes to crates.io | `src/main.rs`, CLI modules and dependencies (`clap`, `console`, `demand`), `bin_name`, `targets`, `man_pages`, `archive`, `service`, `homebrew`, `aur`, `[[bin]]` |
-| `library-and-binary` | both, with the binary a thin CLI over the library | |
+| `library+binary` | both, with the binary a thin CLI over the library | |
 | `workspace` | a virtual manifest with `[workspace.package]` and `[workspace.dependencies]` | a root `src/`, root targets and anything binary-specific |
 
 Cargo's automatic target discovery is used wherever it is enough: no `[lib]`
@@ -64,7 +64,7 @@ Answered at `init`, stored in `.config/git.tpl.toml`, reused on every update.
 `kind`, `keywords`, `categories`, `msrv`, `msrv_version`, `publish`, `docs`,
 `docs_accent`, `logos`, `mbx`.
 
-Only asked when the shape contains a binary (`binary`, `library-and-binary`):
+Only asked when the shape contains a binary (`binary`, `library+binary`):
 `bin_name`, `man_pages`, `archive`, `service`, `targets`, `homebrew`,
 `homebrew_tap`, `aur`, `rolling_prerelease`.
 
@@ -72,11 +72,31 @@ Projects rendered before `kind` existed carry `workspace = true|false` in
 `.config/git.tpl.toml`; `git tpl update` shows a migration note explaining how
 to set `kind` instead.
 
+Saved `kind = "library-and-binary"` answers are automatically migrated to
+`kind = "library+binary"` on update. Explicit CLI and answer-file input must use
+the current spelling.
+
 A few of these deserve a note:
 
-- **`copyright_year`** is a question, not a clock read. Rendering is
-  deterministic by design, so the template has no access to the current date —
-  and a copyright notice records the year of first publication anyway.
+- **Identity defaults** prefill interactive prompts from the project and Git
+  configuration:
+  - `crate`: `remote.name`, falling back to `dir.name`.
+  - `owner`: `remote.owner`, then Git `github.owner`, then the OS login name
+    (`user.name`).
+  - `author`: Git `user.name`.
+  - `copyright_holder`: the resolved `author` answer.
+  - `copyright_year`: the current UTC year (`now.year`).
+
+  This template requires git-tpl 0.20.0 or newer.
+  Machine-seeded defaults only apply to interactive prompts. Noninteractive
+  use (`--defaults`, including template tests) must explicitly supply `crate`,
+  `owner`, `author`, and `copyright_year`, as well as `description`.
+  Accepted answers are recorded and reused on updates, so the copyright year
+  stays at its initial value rather than advancing automatically.
+
+  `copyright_year` is now a string, as required by git-tpl's machine-seeded
+  defaults. Before updating an existing project with an integer year answer,
+  quote it in `.config/git.tpl.toml`, for example `copyright_year = "2026"`.
 - **`targets`** is a `multi_choice` over `data/targets.toml`, which also carries
   the runner, asset name, `cross` flag and executable extension each target
   needs in the PR and publication matrices.

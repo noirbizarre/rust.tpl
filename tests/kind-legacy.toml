@@ -1,0 +1,26 @@
+# Reuse a recorded old kind rather than overriding it with a current answer.
+[answers]
+copyright_year = "2026"
+
+[migration]
+from = "40bcd3aa7cc1e02aa271a2800a071d338efc8945"
+
+[migration.answers]
+crate = "kind-legacy"
+description = "Migrate a saved library and binary kind"
+owner = "example"
+author = "Example Author"
+copyright_year = 2026
+kind = "library-and-binary"
+docs = false
+msrv = false
+publish = false
+
+[expect]
+files = ["src/main.rs", "src/lib.rs", "src/cli.rs"]
+
+[expect.context.equals]
+kind = "library+binary"
+has_bin = true
+has_lib = true
+is_workspace = false

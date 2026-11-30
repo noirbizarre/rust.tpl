@@ -1,5 +1,8 @@
 # Without cross or Windows entries, optional matrix properties do not exist at all.
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "native-example"
 description = "Native-only matrix typing fixture"
 kind = "binary"

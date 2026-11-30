@@ -1,9 +1,12 @@
 # Bee-shaped raw-binary distribution, including a renamed executable.
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "rolling-example"
 bin_name = "agent"
 description = "Rolling release policy fixture"
-kind = "library-and-binary"
+kind = "library+binary"
 publish = false
 archive = false
 docs = false

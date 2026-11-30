@@ -1,5 +1,8 @@
 # Default workflow-token fallback, including rolling publication without OIDC.
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "token-example"
 description = "Token authentication without crates.io"
 kind = "binary"

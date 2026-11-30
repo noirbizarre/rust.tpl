@@ -1,4 +1,7 @@
 [answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
 crate = "token-workspace-example"
 description = "Token authentication with no publisher operations"
 kind = "workspace"
