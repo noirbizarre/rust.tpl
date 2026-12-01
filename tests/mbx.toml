@@ -21,7 +21,7 @@ docs = false
   'postinstall = [',
   '"prek install"',
 ]
-"CONTRIBUTING.md" = ["mise exec -- cargo build --locked", "scheduler", "To undo", "all pull requests only restore"]
+"CONTRIBUTING.md" = ["mise exec -- cargo build", "Library-only projects", "scheduler", "To undo", "all pull requests only restore"]
 ".github/workflows/ci.yaml" = [
   "jdx/mise-action@v5",
   "jdx/mr-boxington-action@", "run: mbx check --all-targets",
@@ -34,9 +34,9 @@ docs = false
 ".github/workflows/publish-release.yaml" = ["jdx/mr-boxington-action@", "backend: local", "mbx publish --locked"]
 
 [expect.lacks]
-"mise.toml" = ["MBX_GC_AUTO", "[wrappers.cargo]", "mbx setup", 'postinstall = "mbx', "mbx build", "mbx clean"]
+"mise.toml" = ["MBX_GC_AUTO", "[wrappers.cargo]", "mbx setup", 'postinstall = "mbx', "mbx build", "mbx clean", "--locked"]
 # Omission keeps every mbx job restore-only on PRs, including optional MSRV/build jobs.
-".github/workflows/ci.yaml" = ["sccache", "Swatinem/rust-cache", "RUSTC_WRAPPER", "save-on-pull-request:", "windows_test_temp", "cygpath"]
+".github/workflows/ci.yaml" = ["sccache", "Swatinem/rust-cache", "RUSTC_WRAPPER", "save-on-pull-request:", "windows_test_temp", "cygpath", "--locked"]
 ".github/workflows/publish-release.yaml" = ["Swatinem/rust-cache", "save-on-pull-request:"]
 
 [commands]

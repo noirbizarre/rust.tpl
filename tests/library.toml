@@ -48,7 +48,9 @@ files = [
 "README.md" = ["cargo add library-example"]
 # crates.io is the whole release: no build matrix to wait for.
 ".github/workflows/publish-release.yaml" = ["Publish to crates.io"]
-".github/workflows/ci.yaml" = ["run: mise run lint", "cargo llvm-cov nextest --profile ci", "run: cargo check --all-targets"]
+".github/workflows/ci.yaml" = ["run: mise run lint", "run: mise run cover --profile ci --lcov --output-path lcov.info", "run: mise run ship:validate", "run: cargo check --all-targets"]
+"mise.toml" = ['run = "cargo build"', 'run = "cargo nextest run"', 'run = "cargo clippy --all-targets --all-features -- -D warnings"', "raw_args = true\nrun = \"cargo llvm-cov nextest\""]
+"CONTRIBUTING.md" = ["Library-only projects", "Leave `Cargo.lock` uncommitted", "cargo update"]
 
 [expect.lacks]
 "Cargo.toml" = [
@@ -63,7 +65,7 @@ files = [
   "predicates",
   "[build-dependencies]",
 ]
-"mise.toml" = ["[tasks.cli]", "[tasks.setup]", "[tasks.man]"]
+"mise.toml" = ["[tasks.cli]", "[tasks.setup]", "[tasks.man]", "--locked"]
 ".github/workflows/publish-release.yaml" = [
   "matrix",
   "Package the Unix binaries",
@@ -75,10 +77,16 @@ files = [
 "AGENTS.md" = ["main.rs", "cli.rs"]
 "CONTRIBUTING.md" = ["mise run cli", "attach the binaries"]
 "README.md" = ["--help", "cargo install", "Or download a binary"]
-".github/workflows/ci.yaml" = ["tag: development", "build-release.yaml", "--locked"]
+".github/workflows/ci.yaml" = ["tag: development", "build-release.yaml", "cargo clippy", "cargo llvm-cov nextest", "run: gh ship validate", "--locked"]
 
 [commands]
 rendered = [
+  "mise trust mise.toml",
+  '''bash -euo pipefail -c '
+    test ! -e Cargo.lock
+    mise run lint
+    test -f Cargo.lock
+  ' ''',
   "mise test",
   '''bash -euo pipefail -c '
     mise run build

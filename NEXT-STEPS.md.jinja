@@ -9,8 +9,15 @@
 {%- else -%}
 - Install rustup and let it install the channel and components in `rust-toolchain.toml`; mise does not manage Rust.
 {%- endif %}
-{% if has_bin -%}
-- Run `cargo generate-lockfile` and commit `Cargo.lock`; binary CI and installation use `--locked`.
+{% if has_bin or is_workspace -%}
+- Run `cargo generate-lockfile` and commit `Cargo.lock`; local Cargo tasks and CI use `--locked`.
+{% if is_workspace -%}
+  Create a workspace member first if the workspace is empty.
+{% endif -%}
+- Update dependencies explicitly with `cargo update`, then review and commit the lockfile changes.
+{% else -%}
+- Leave `Cargo.lock` uncommitted for this library-only project so CI resolves the latest compatible dependencies.
+  Local Cargo tasks are unlocked too; use `cargo update` to refresh an existing lockfile.
 {% endif -%}
 - Prek installs Commitizen with Emotional in an isolated Python environment for commit-message validation.
 

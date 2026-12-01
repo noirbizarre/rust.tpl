@@ -67,6 +67,7 @@ run = "cargo nextest run"
 
 [tasks.cover]
 description = "Run tests with coverage"
+raw_args = true
 run = "cargo llvm-cov nextest"
 
 [tasks.format]

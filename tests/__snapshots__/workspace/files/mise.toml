@@ -45,7 +45,7 @@ depends = ["format", "lint", "lint:actions", "lint:md", "build", "test"]
 
 [tasks.build]
 description = "Build the project"
-run = "cargo build"
+run = "cargo build --locked"
 sources = [
   "Cargo.toml",
   "Cargo.lock",
@@ -63,11 +63,12 @@ outputs = ["target/debug"]
 [tasks.test]
 description = "Run tests (accepts nextest selectors)"
 raw_args = true
-run = "cargo nextest run"
+run = "cargo nextest run --locked"
 
 [tasks.cover]
 description = "Run tests with coverage"
-run = "cargo llvm-cov nextest"
+raw_args = true
+run = "cargo llvm-cov nextest --locked"
 
 [tasks.format]
 description = "Format the code"
@@ -79,7 +80,7 @@ run = "cargo fmt --all -- --check"
 
 [tasks.lint]
 description = "Lint the code"
-run = "cargo clippy --all-targets --all-features -- -D warnings"
+run = "cargo clippy --locked --all-targets --all-features -- -D warnings"
 
 [tasks.spell]
 description = "Check spelling"

@@ -75,7 +75,9 @@ files = [
 ]
 # Not a binary, not published: the release workflow gh-ship waits on is a no-op.
 ".github/workflows/publish-release.yaml" = ["Nothing to publish"]
-".github/workflows/ci.yaml" = ["run: mise run lint", "cargo llvm-cov nextest --profile ci", "run: cargo check --all-targets"]
+".github/workflows/ci.yaml" = ["run: mise run lint", "run: mise run cover --profile ci --lcov --output-path lcov.info", "run: mise run ship:validate", "run: cargo check --locked --all-targets"]
+"mise.toml" = ['run = "cargo build --locked"', 'run = "cargo nextest run --locked"', 'run = "cargo clippy --locked --all-targets --all-features -- -D warnings"', "raw_args = true\nrun = \"cargo llvm-cov nextest --locked\""]
+"CONTRIBUTING.md" = ["Commit `Cargo.lock`", "cargo generate-lockfile", "Create a workspace member"]
 
 [expect.lacks]
 # A virtual manifest: no package, no targets, no binary-only metadata, no CLI
@@ -96,12 +98,14 @@ files = [
   "📦 crates.io",
 ]
 "mise.toml" = ["[tasks.cli]", "[tasks.setup]", "[tasks.man]"]
-".github/workflows/ci.yaml" = ["tag: development", "build-release.yaml", "--locked"]
+".github/workflows/ci.yaml" = ["tag: development", "build-release.yaml", "cargo clippy", "cargo llvm-cov nextest", "run: gh ship validate"]
 
 [commands]
 before = ["cargo new crates/example --name example --vcs none"]
 rendered = [
+  "mise trust mise.toml",
   '''sed -i "s#members = \[\]#members = [\"crates/example\"]#" Cargo.toml''',
+  "cargo generate-lockfile",
   # the stub member has no tests, so `mise build` proves the shape, not `mise test`
   "mise build",
   '''bash -euo pipefail -c '

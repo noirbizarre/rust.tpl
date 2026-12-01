@@ -47,22 +47,34 @@ files = [
 ]
 # The binary does not depend on a library crate that does not exist.
 "src/main.rs" = ["mod error;", "fn run()"]
-"mise.toml" = ["[tasks.cli]", "[tasks.man]", 'run = "cargo install --locked --path . --force"', 'run = "cargo build"', 'run = "cargo nextest run"', 'run = "cargo clippy --all-targets --all-features -- -D warnings"']
+"mise.toml" = ["[tasks.cli]", "[tasks.man]", 'run = "cargo install --locked --path . --force"', 'run = "cargo build --locked"', 'run = "cargo nextest run --locked"', 'run = "cargo clippy --locked --all-targets --all-features -- -D warnings"', 'run = "cargo run --locked --bin bx --"', 'cargo build --locked --message-format=json', "raw_args = true\nrun = \"cargo llvm-cov nextest --locked\""]
 "README.md" = ["cargo install --locked binary-example"]
 "CONTRIBUTING.md" = ["Commit `Cargo.lock`", "cargo generate-lockfile"]
 ".github/workflows/publish-release.yaml" = ["Build and stage the asset", 'release/bx${EXT:-}', "Publish to crates.io", "if: startsWith(inputs.ref || github.ref, 'refs/tags/')"]
-".github/workflows/ci.yaml" = ["if: github.event_name == 'pull_request'", "cargo build --locked", "mise exec -- cargo clippy --locked --all-targets --all-features -- -D warnings", "cargo llvm-cov nextest --locked --profile ci"]
+".github/workflows/ci.yaml" = ["if: github.event_name == 'pull_request'", "cargo build --locked", "run: mise run lint", "run: mise run cover --profile ci --lcov --output-path lcov.info", "run: mise run ship:validate"]
 
 [expect.lacks]
 "Cargo.toml" = ["[lib]"]
 "src/main.rs" = ["binary_example::"]
 "AGENTS.md" = ["├── lib.rs"]
 "README.md" = ["cargo add"]
-".github/workflows/ci.yaml" = ["tag: development", "prerelease: true"]
+".github/workflows/ci.yaml" = ["tag: development", "prerelease: true", "cargo clippy", "cargo llvm-cov nextest", "run: gh ship validate"]
 ".github/workflows/publish-release.yaml" = ["inputs.build", "inputs.tag", "inputs.prerelease", "needs.resolve", "  crates:", "build-release.yaml"]
 
 [commands]
 rendered = [
+  "mise trust mise.toml",
+  '''bash -euo pipefail -c '
+    test ! -e Cargo.lock
+    if output=$(mise run lint 2>&1); then
+      printf "%s\n" "Lint unexpectedly passed without Cargo.lock" >&2
+      exit 1
+    fi
+    [[ "$output" == *"--locked"* ]]
+    test ! -e Cargo.lock
+    cargo generate-lockfile
+    mise run lint
+  ' ''',
   "mise test",
   '''bash -euo pipefail -c '
     mise run build

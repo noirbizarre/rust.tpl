@@ -41,6 +41,12 @@ optional comprehensive check.
 
 ## Tasks
 
+Library-only projects leave build, test, coverage and lint tasks unlocked, locally
+and in CI, so fresh dependency resolution can catch compatibility issues early.
+Leave `Cargo.lock` uncommitted so fresh CI checkouts resolve the latest compatible
+dependencies. Locally, run `cargo update` to refresh an existing lockfile before
+checking against newer compatible versions.
+
 `mise build` uses source/output freshness checks to avoid starting Cargo when
 nothing changed. Cargo handles incremental compilation whenever the task runs.
 The default tracks `src/`, `build.rs`, the manifests, toolchain and Cargo config,
