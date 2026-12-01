@@ -78,7 +78,8 @@ files = [
 ]
 "mise.toml" = ['tasks."tpl:check"', 'tasks."tpl:merge"', "lint:md", 'rumdl check .', 'tools = { rumdl = "0.3.2" }', '[hooks]', 'postinstall = [', '"prek install"', '# --- begin project-specific tools ---', '# --- end project-specific tools ---']
 ".github/workflows/ci.yaml" = [
-  "cargo llvm-cov nextest --locked --profile ci --lcov --output-path lcov.info",
+  "run: mise run cover --profile ci --lcov --output-path lcov.info",
+  "run: mise run lint", "run: mise run ship:validate",
   "jdx/mise-action@v5",
   "mozilla-actions/sccache-action@", "Swatinem/rust-cache@", "RUSTC_WRAPPER: sccache",
   "uses: ./.github/actions/setup-windows\n        if: runner.os == 'Windows'",
@@ -117,11 +118,13 @@ files = [
 # publish-release.yaml:70): publish = false must drop the whole crates.io
 # steps, not merely leave them unexercised.
 # msrv = false must drop the job from ci.yaml, not merely leave it unexercised.
-".github/workflows/ci.yaml" = ["🧓 MSRV", "rust-version", "jdx/mr-boxington-action@", "runner.arch", "TAR_OPTIONS:", "Set-MpPreference"]
+".github/workflows/ci.yaml" = ["🧓 MSRV", "rust-version", "jdx/mr-boxington-action@", "runner.arch", "TAR_OPTIONS:", "Set-MpPreference", "cargo clippy", "cargo llvm-cov nextest", "run: gh ship validate"]
 ".github/actions/setup-windows/action.yaml" = ["runner.arch"]
 
 [commands]
 rendered = [
+  "mise trust mise.toml",
+  "cargo generate-lockfile",
   "mise run lint:md",
   "mise test",
   # prek requires files to be git-tracked
