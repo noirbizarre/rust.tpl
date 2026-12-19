@@ -25,7 +25,7 @@ files = [".github/codecov.yml", ".github/workflows/ci.yaml", ".github/workflows/
 ".github/codecov.yml" = ["after_n_builds: 1", "  linux:"]
 
 [expect.lacks]
-".github/workflows/ci.yaml" = ["windows", "Windows", "macOS", "macos", "lld-link", "setup-windows", "msvc"]
+".github/workflows/ci.yaml" = ["windows", "Windows", "macOS", "macos", "lld-link", "setup-windows", "msvc", "Darwin"]
 ".github/workflows/publish-release.yaml" = ["windows", "Windows", "setup-windows", "msvc"]
 ".github/codecov.yml" = ["windows", "macos", "after_n_builds: 3"]
 "CONTRIBUTING.md" = ["Dev Drive"]

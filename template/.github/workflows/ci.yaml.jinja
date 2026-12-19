@@ -216,7 +216,7 @@ jobs:
           # %m signatures can collide; %b separates builds.
           LLVM_PROFILE_FILE_NAME: "%m-%b.profraw"
 {%- endif %}
-          # %b requires a build ID in each instrumented binary; Darwin keeps its native linker settings.
+          # %b requires a build ID in each instrumented binary{% if 'macos' in platforms %}; Darwin keeps its native linker settings{% endif %}.
           RUSTFLAGS: ${{ '{{' }} {% if 'windows' in platforms %}runner.os == 'Windows' && '-C link-arg=/build-id' || {% endif %}{% if 'linux' in platforms %}runner.os == 'Linux' && '-C link-arg=-Wl,--build-id=sha1' || {% endif %}'' {{ '}}' }}
         run: mise run cover --profile ci --lcov --output-path lcov.info
 {%- raw %}
