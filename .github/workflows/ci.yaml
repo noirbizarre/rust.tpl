@@ -110,7 +110,7 @@ jobs:
           env: false
       # The action is static template content, so test the exact file consumers receive.
       - name: Tune Windows runner
-        uses: ./template/.github/actions/setup-windows
+        uses: "./template/.github/actions/{% if has_windows %}setup-windows{% endif %}"
         if: runner.os == 'Windows'
       - name: Verify mise after relocating temporary storage
         run: mise --version
@@ -126,7 +126,7 @@ jobs:
           cache-generation: windows-storage-v1
       - name: Verify storage after cache restoration
         shell: pwsh
-        run: ./template/.github/actions/setup-windows/verify.ps1
+        run: "./template/.github/actions/{% if has_windows %}setup-windows{% endif %}/verify.ps1"
       - name: Build and test
         # Exercise each backend's compiler wrapper, not just archive transport.
         run: ${{ matrix.cache == 'mbx' && 'mbx' || 'cargo' }} test

@@ -323,6 +323,9 @@ format = "json"
 # --- Computed ---------------------------------------------------------------
 
 [computed]
+# Whether any Windows-only helper is rendered. A computed value keeps the helper's
+# directory name free of quotes, because the template's own CI has to reference it.
+has_windows = "{{ 'windows' in platforms }}"
 has_wordmark = "{{ 'wordmark' in logos or 'raster-wordmark' in logos }}"
 has_icon = "{{ 'icon' in logos or 'raster-icon' in logos }}"
 icon_logo = "{{ 'icon.svg' if 'icon' in logos else ('icon.png' if 'raster-icon' in logos else '') }}"
