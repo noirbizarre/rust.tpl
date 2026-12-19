@@ -1,21 +1,21 @@
-# The `test` job is a three-OS matrix and each leg uploads its own report.
-# Without this, Codecov posts the project status as soon as the first reports
-# settle — in practice before Windows, which is ~4x slower than the other two,
-# has uploaded. That compares a partial report against a complete base and
-# reports a coverage drop that did not happen.
+# The `test` job has one leg per supported platform and each leg uploads its
+# own report. Without this, Codecov posts the project status as soon as the
+# first reports settle, which can be before the slowest leg has uploaded. That
+# compares a partial report against a complete base and reports a coverage drop
+# that did not happen.
 codecov:
   notify:
-    after_n_builds: 3
+    after_n_builds: {{ platforms | length }}
 
 # Every leg runs on every commit, so a missing report means a broken run,
 # not an untested platform — nothing should be carried forward to hide it.
 flags:
-  linux:
+{%- for platform in ['linux', 'windows', 'macos'] %}
+{%- if platform in platforms %}
+  {{ platform }}:
     carryforward: false
-  windows:
-    carryforward: false
-  macos:
-    carryforward: false
+{%- endif %}
+{%- endfor %}
 
 coverage:
   range: "80...100"
@@ -37,4 +37,4 @@ coverage:
 comment:
   require_changes: true
   # Held back for the same reason as the status above.
-  after_n_builds: 3
+  after_n_builds: {{ platforms | length }}

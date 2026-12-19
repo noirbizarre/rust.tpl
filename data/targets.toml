@@ -20,6 +20,11 @@ choices = [
   "x86_64-unknown-freebsd",
 ]
 
+# `platform` ties a target to one of the project's `platforms` answers, so a
+# project that does not support a platform is never offered its targets. It is
+# empty for a target no test leg covers (FreeBSD: there is no GitHub-hosted
+# FreeBSD runner), and such a target is always offered.
+#
 # `cross = true` selects `taiki-e/install-action@cross` and `cross build` on
 # that leg. Every Linux target needs it: even the native x86_64 gnu build goes
 # through cross so that a vendored C dependency (libgit2, ring, …) links
@@ -32,6 +37,7 @@ choices = [
 
 [[matrix]]
 target = "x86_64-unknown-linux-gnu"
+platform = "linux"
 runner = "ubuntu-latest"
 asset = "linux-amd64"
 cross = true
@@ -39,6 +45,7 @@ ext = ""
 
 [[matrix]]
 target = "aarch64-unknown-linux-gnu"
+platform = "linux"
 runner = "ubuntu-latest"
 asset = "linux-arm64"
 cross = true
@@ -46,6 +53,7 @@ ext = ""
 
 [[matrix]]
 target = "x86_64-unknown-linux-musl"
+platform = "linux"
 runner = "ubuntu-latest"
 asset = "linux-amd64-musl"
 cross = true
@@ -53,6 +61,7 @@ ext = ""
 
 [[matrix]]
 target = "aarch64-unknown-linux-musl"
+platform = "linux"
 runner = "ubuntu-latest"
 asset = "linux-arm64-musl"
 cross = true
@@ -60,6 +69,7 @@ ext = ""
 
 [[matrix]]
 target = "x86_64-apple-darwin"
+platform = "macos"
 runner = "macos-latest"
 asset = "darwin-amd64"
 cross = false
@@ -67,6 +77,7 @@ ext = ""
 
 [[matrix]]
 target = "aarch64-apple-darwin"
+platform = "macos"
 runner = "macos-latest"
 asset = "darwin-arm64"
 cross = false
@@ -74,6 +85,7 @@ ext = ""
 
 [[matrix]]
 target = "x86_64-pc-windows-msvc"
+platform = "windows"
 runner = "windows-latest"
 asset = "windows-amd64"
 cross = false
@@ -81,6 +93,7 @@ ext = ".exe"
 
 [[matrix]]
 target = "aarch64-pc-windows-msvc"
+platform = "windows"
 runner = "windows-11-arm"
 asset = "windows-arm64"
 cross = false
@@ -90,6 +103,7 @@ ext = ".exe"
 # way as the Linux targets above — no GitHub-hosted FreeBSD runner exists.
 [[matrix]]
 target = "x86_64-unknown-freebsd"
+platform = ""
 runner = "ubuntu-latest"
 asset = "freebsd-amd64"
 cross = true

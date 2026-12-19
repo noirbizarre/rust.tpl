@@ -7,12 +7,23 @@ on:
   pull_request:
 
 permissions:
-  contents: read
+  contents: read{% endraw -%}
+{%- if 'windows' in platforms %}
+{%- raw %}
 
 # GitHub defaults Windows steps to pwsh, which neither stops at the first
 # failing command nor reports anything but the last one's exit status — a
 # multi-command step there fails silently and the job goes green. bash is
-# present on all three runners and is invoked with `-e -o pipefail`.
+# present on every runner and is invoked with `-e -o pipefail`.
+{%- endraw %}
+{%- else %}
+{%- raw %}
+
+# bash is present on every runner and is invoked with `-e -o pipefail`, so a
+# multi-command step stops at the first failing command.
+{%- endraw %}
+{%- endif %}
+{%- raw %}
 defaults:
   run:
     shell: bash
@@ -38,11 +49,14 @@ env:
   # Shared action caching cannot reuse Cargo's private incremental state.
   CARGO_INCREMENTAL: "0"
 {%- endif %}
+{%- if 'windows' in platforms %}
 {%- raw %}
   # lld-link ships with windows-latest (no install step) and links faster than link.exe; nextest links one binary
-  # per test target, so this matters. Scoped to this triple, so it's a no-op on Linux/macOS — which already
-  # defaults to Apple's own faster linker on Xcode 15+.
+  # per test target, so this matters. Scoped to this triple, so it's a no-op on the other platforms.
   CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER: lld-link
+{%- endraw %}
+{%- endif %}
+{%- raw %}
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -121,25 +135,39 @@ jobs:
       fail-fast: false
       matrix:
         os:
+{%- endraw %}
+{%- if 'linux' in platforms %}
           - name: Linux
             runner: ubuntu-latest
             flag: linux
+{%- endif %}
+{%- if 'windows' in platforms %}
           - name: Windows
             runner: windows-latest
             flag: windows
+{%- endif %}
+{%- if 'macos' in platforms %}
           - name: macOS
             runner: macos-latest
             flag: macos
+{%- endif %}
+{%- raw %}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: llvm-tools-preview
+{%- endraw %}
+{%- if 'linux' in platforms %}
+{%- raw %}
 
       # mold is Linux-only, so it only applies to this one leg of the matrix.
       - name: Install mold (faster Linux linker)
         if: matrix.os.flag == 'linux'
         uses: rui314/setup-mold@v1
+{%- endraw %}
+{%- endif %}
+{%- raw %}
 
       # nextest and llvm-cov are pinned by mise.lock rather than resolved
       # per-run, so a tool release cannot change CI behaviour on its own.
@@ -147,12 +175,17 @@ jobs:
         with:
           cache: true
 
+{%- endraw %}
+{%- if 'windows' in platforms %}
+{%- raw %}
+
       # Bootstrap tools first: mise installs on C: with a same-volume temporary rename.
       # Storage still precedes Cargo caches so their post hooks run before drive teardown.
       - name: Tune Windows runner
         uses: ./.github/actions/setup-windows
         if: runner.os == 'Windows'
 {%- endraw %}
+{%- endif %}
 {%- if mbx %}
 
       - uses: jdx/mr-boxington-action@v1
@@ -164,20 +197,29 @@ jobs:
 
       - uses: mozilla-actions/sccache-action@v0.0.11
 {%- endif %}
+{%- if 'windows' in platforms %}
 {%- raw %}
 
       - name: Verify Windows build storage
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./.github/actions/setup-windows/verify.ps1
+{%- endraw %}
+{%- endif %}
 
       - name: Run tests (with coverage)
         env:
+{%- if 'macos' in platforms %}
           # %m signatures can collide; %b separates builds, but LLVM cannot read build IDs on macOS.
-          LLVM_PROFILE_FILE_NAME: ${{ runner.os == 'macOS' && '%m.profraw' || '%m-%b.profraw' }}
+          LLVM_PROFILE_FILE_NAME: ${{ '{{' }} runner.os == 'macOS' && '%m.profraw' || '%m-%b.profraw' {{ '}}' }}
+{%- else %}
+          # %m signatures can collide; %b separates builds.
+          LLVM_PROFILE_FILE_NAME: "%m-%b.profraw"
+{%- endif %}
           # %b requires a build ID in each instrumented binary; Darwin keeps its native linker settings.
-          RUSTFLAGS: ${{ runner.os == 'Windows' && '-C link-arg=/build-id' || runner.os == 'Linux' && '-C link-arg=-Wl,--build-id=sha1' || '' }}
+          RUSTFLAGS: ${{ '{{' }} {% if 'windows' in platforms %}runner.os == 'Windows' && '-C link-arg=/build-id' || {% endif %}{% if 'linux' in platforms %}runner.os == 'Linux' && '-C link-arg=-Wl,--build-id=sha1' || {% endif %}'' {{ '}}' }}
         run: mise run cover --profile ci --lcov --output-path lcov.info
+{%- raw %}
 
       # Debug runs need raw inputs even when a corrupt profile prevents generating lcov.info.
       - name: Upload coverage artifacts
@@ -199,7 +241,7 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           files: lcov.info
-          # Flagging each leg keeps the three reports distinguishable, so a
+          # Flagging each leg keeps the reports distinguishable, so a
           # partial upload is visible rather than looking like a coverage drop.
           flags: ${{ matrix.os.flag }}
 
@@ -300,10 +342,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ '{{' }} matrix.build.target {{ '}}' }}
+{%- if 'windows' in platforms %}
       # Bootstrap the toolchain before relocating temporary storage, but keep cache cleanup before drive teardown.
       - name: Tune Windows runner
         uses: ./.github/actions/setup-windows
         if: runner.os == 'Windows'
+{%- endif %}
 
 {%- if mbx %}
       # This PR-only workload restores compatible baselines without saving PR-scoped archives.
@@ -319,6 +363,7 @@ jobs:
       - uses: taiki-e/install-action@cross
         if: matrix.build.cross
 {%- endif %}
+{%- if 'windows' in platforms %}
       # Exercise the same CRT choice as downloaded Windows release binaries.
       - name: Statically link the MSVC C runtime
         if: endsWith(matrix.build.target, 'windows-msvc')
@@ -327,6 +372,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./.github/actions/setup-windows/verify.ps1
+{%- endif %}
       - name: Build
         env:
           TARGET: ${{ '{{' }} matrix.build.target {{ '}}' }}

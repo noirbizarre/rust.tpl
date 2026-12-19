@@ -11,7 +11,7 @@ permissions:
 # GitHub defaults Windows steps to pwsh, which neither stops at the first
 # failing command nor reports anything but the last one's exit status — a
 # multi-command step there fails silently and the job goes green. bash is
-# present on all three runners and is invoked with `-e -o pipefail`.
+# present on every runner and is invoked with `-e -o pipefail`.
 defaults:
   run:
     shell: bash
@@ -24,8 +24,7 @@ env:
   # Shared action caching cannot reuse Cargo's private incremental state.
   CARGO_INCREMENTAL: "0"
   # lld-link ships with windows-latest (no install step) and links faster than link.exe; nextest links one binary
-  # per test target, so this matters. Scoped to this triple, so it's a no-op on Linux/macOS — which already
-  # defaults to Apple's own faster linker on Xcode 15+.
+  # per test target, so this matters. Scoped to this triple, so it's a no-op on the other platforms.
   CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER: lld-link
 
 concurrency:
@@ -158,7 +157,7 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           files: lcov.info
-          # Flagging each leg keeps the three reports distinguishable, so a
+          # Flagging each leg keeps the reports distinguishable, so a
           # partial upload is visible rather than looking like a coverage drop.
           flags: ${{ matrix.os.flag }}
 

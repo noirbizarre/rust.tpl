@@ -1,0 +1,37 @@
+# A binary supported on Linux only: the test legs, the build legs and every
+# Windows or macOS helper must all be absent, because nothing in the project
+# can run there. Listing a macOS target here would be rejected by the
+# `targets` question, which only offers targets of the supported platforms.
+
+[answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
+crate = "linux-example"
+description = "A binary supported on Linux only"
+kind = "binary"
+docs = false
+msrv = false
+publish = false
+platforms = ["linux"]
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+
+[expect]
+absent = [".github/actions/setup-windows/action.yaml", ".github/actions/setup-windows/verify.ps1"]
+files = [".github/codecov.yml", ".github/workflows/ci.yaml", ".github/workflows/publish-release.yaml"]
+
+[expect.contains]
+".github/workflows/ci.yaml" = ["name: Linux", "flag: linux", "rui314/setup-mold@v1", "label: linux-amd64", "label: linux-arm64"]
+".github/codecov.yml" = ["after_n_builds: 1", "  linux:"]
+
+[expect.lacks]
+".github/workflows/ci.yaml" = ["windows", "Windows", "macOS", "macos", "lld-link", "setup-windows", "msvc"]
+".github/workflows/publish-release.yaml" = ["windows", "Windows", "setup-windows", "msvc"]
+".github/codecov.yml" = ["windows", "macos", "after_n_builds: 3"]
+"CONTRIBUTING.md" = ["Dev Drive"]
+
+[expect.context.equals]
+target_choices = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl", "x86_64-unknown-freebsd"]
+
+[commands]
+rendered = ["bash -c 'actionlint -config-file .github/actionlint.yml .github/workflows/*.yaml'", "gh ship validate"]

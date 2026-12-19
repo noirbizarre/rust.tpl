@@ -203,19 +203,32 @@ default = "indigo"
 # See git-tpl's ADR-025.
 default_when_skipped = true
 
+[questions.platforms]
+type = "multi_choice"
+prompt = "Supported platforms"
+help = "Operating systems the project is tested on. Release targets are limited to these platforms, so tests and builds cover the same ones."
+choices = [
+  { value = "linux", label = "Linux" },
+  { value = "macos", label = "macOS" },
+  { value = "windows", label = "Windows" },
+]
+min_choices = 1
+default = ["linux", "macos", "windows"]
+
 [questions.targets]
 type = "multi_choice"
 prompt = "Release targets"
-help = "Release-mode build matrix shared by CI and publication."
+help = "Release-mode build matrix shared by CI and publication. Only targets of the supported platforms are offered."
 # Release targets are binaries to build: a library is published as source.
 when = "{{ has_bin }}"
-choices_from = "data.targets.choices"
+choices_from = "target_choices"
 # Every read of `targets` already sits inside a `has_bin` guard, but the lint
 # only recognises a guard on the question's own `when`, so a default has to be
 # injected when it is skipped to satisfy `tpl::lint::unguarded_gate` (ADR-025).
 # It is also what a `--defaults` run of a binary project gets, rather than an
-# error or an empty release matrix: the one target every runner can build.
-default = ["x86_64-unknown-linux-gnu"]
+# error or an empty release matrix: the first target of the first supported
+# platform, which is x86_64 Linux unless Linux is not supported.
+default = "{{ default_targets }}"
 default_when_skipped = true
 
 # --- Distribution (opt-in) ---------------------------------------------------
@@ -314,6 +327,11 @@ has_wordmark = "{{ 'wordmark' in logos or 'raster-wordmark' in logos }}"
 has_icon = "{{ 'icon' in logos or 'raster-icon' in logos }}"
 icon_logo = "{{ 'icon.svg' if 'icon' in logos else ('icon.png' if 'raster-icon' in logos else '') }}"
 hero_logo = "{{ 'logo.svg' if 'wordmark' in logos else ('logo.png' if 'raster-wordmark' in logos else icon_logo) }}"
+
+# Targets of a supported platform, plus the ones no platform covers. Order is
+# the catalogue's, which is load-bearing for determinism.
+target_choices = "{{ data.targets.matrix | selectattr('platform', 'in', platforms + ['']) | map(attribute='target') | list }}"
+default_targets = "{{ target_choices[:1] }}"
 
 category_choices = "{{ data.crates_io_categories.category_slugs | map(attribute='slug') | sort | list }}"
 # The project shape, as the three booleans every template file actually asks.
