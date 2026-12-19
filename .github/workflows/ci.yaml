@@ -126,7 +126,8 @@ jobs:
           cache-generation: windows-storage-v1
       - name: Verify storage after cache restoration
         shell: pwsh
-        run: "./template/.github/actions/{% if has_windows %}setup-windows{% endif %}/verify.ps1"
+        # The directory name is a template expression, so PowerShell needs it quoted to treat it as a path.
+        run: '& "./template/.github/actions/{% if has_windows %}setup-windows{% endif %}/verify.ps1"'
       - name: Build and test
         # Exercise each backend's compiler wrapper, not just archive transport.
         run: ${{ matrix.cache == 'mbx' && 'mbx' || 'cargo' }} test
