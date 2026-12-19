@@ -182,6 +182,7 @@ outputs, but switching between them can still require compilation.
 ### Windows build storage
 
 Generated CI tests, PR builds and release builds share a Windows-only composite action at `.github/actions/setup-windows/`.
+It is rendered only when Windows is a supported platform.
 It disables Defender on the disposable runner, configures ReFS build storage and exports `TAR_OPTIONS` once for the job.
 An ordinary directory on the volume is linked at the checkout's `target/`, keeping coverage, test reports and release staging
 paths intact while excluding protected volume metadata from Cargo-cache traversal. Windows cache steps dereference that

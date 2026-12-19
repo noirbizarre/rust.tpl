@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 # PowerShell otherwise reports only the last native exit code, hiding a failed archive operation.
 $PSNativeCommandUseErrorActionPreference = $true
 
-$verify = "$PSScriptRoot/../template/.github/actions/setup-windows/verify.ps1"
+$verify = "$PSScriptRoot/../template/.github/actions/{% if has_windows %}setup-windows{% endif %}/verify.ps1"
 & $verify
 
 # Match actions/cache's preferred Windows GNU tar, including support for TAR_OPTIONS.

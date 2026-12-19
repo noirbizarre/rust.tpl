@@ -67,12 +67,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.build.target }}
+{%- endraw %}
+{%- if 'windows' in platforms %}
+{%- raw %}
       # Bootstrap the toolchain before relocating temporary storage, but keep cache cleanup before drive teardown.
       - name: Tune Windows runner
         uses: ./.github/actions/setup-windows
         if: runner.os == 'Windows'
-
 {%- endraw %}
+{%- endif %}
 {%- if mbx %}
       # Published binaries must not depend on shared compiler-output caches.
       - uses: jdx/mr-boxington-action@v1
@@ -91,6 +94,7 @@ jobs:
         if: matrix.build.cross
 {%- endraw %}
 {%- endif %}
+{%- if 'windows' in platforms %}
 {%- raw %}
       # Standalone Windows binaries must start without a separately installed redistributable.
       - name: Statically link the MSVC C runtime
@@ -100,6 +104,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./.github/actions/setup-windows/verify.ps1
+{%- endraw %}
+{%- endif %}
+{%- raw %}
       - name: Build and stage the asset
         env:
           TARGET: ${{ matrix.build.target }}
