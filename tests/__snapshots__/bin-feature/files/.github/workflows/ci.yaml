@@ -1,0 +1,254 @@
+name: ♻️ CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# GitHub defaults Windows steps to pwsh, which neither stops at the first
+# failing command nor reports anything but the last one's exit status — a
+# multi-command step there fails silently and the job goes green. bash is
+# present on all three runners and is invoked with `-e -o pipefail`.
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  MISE_NO_HOOKS: "1"
+  RUST_BACKTRACE: full
+
+  # Shared action caching cannot reuse Cargo's private incremental state.
+  CARGO_INCREMENTAL: "0"
+  # lld-link ships with windows-latest (no install step) and links faster than link.exe; nextest links one binary
+  # per test target, so this matters. Scoped to this triple, so it's a no-op on Linux/macOS — which already
+  # defaults to Apple's own faster linker on Xcode 15+.
+  CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER: lld-link
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: 🕵️ Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The channel comes from the action ref, not rust-toolchain.toml,
+      # and each job installs the components it needs.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      # mold links faster than GNU ld, and clippy still has to link every test/example target it type-checks.
+      - uses: rui314/setup-mold@v1
+
+      # Tool versions come from mise.toml + mise.lock, so CI runs exactly
+      # what `mise run default` runs locally. No pinned mise version: an
+      # incompatibility should surface here, not only on a contributor's
+      # machine running whatever they already have.
+      - uses: jdx/mise-action@v5
+        with:
+          cache: true
+
+      # Includes Cargo downloads and target outputs; do not duplicate rust-cache.
+      # Workload generations scope fallback restores too, unlike key suffixes.
+      # PRs restore only: archiving large target trees delays feedback and churns the cache budget.
+      - uses: jdx/mr-boxington-action@v1
+        with:
+          cache-generation: lint-v1
+
+      # Run the same hooks as `git commit`, then the heavier Rust lint task
+      # separately so committing does not require a Clippy compilation.
+      - name: Run hooks
+        run: prek run --all-files --show-diff-on-failure
+
+      - name: Lint Rust
+        run: mise run lint
+
+      # Check the release configuration and its workflows before release day.
+      - name: Install gh-ship
+        run: gh extension install noirbizarre/gh-ship
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate the release setup
+        run: mise run ship:validate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  test:
+    name: 🧪 Tests (${{ matrix.os.name }})
+    runs-on: ${{ matrix.os.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - name: Linux
+            runner: ubuntu-latest
+            flag: linux
+          - name: Windows
+            runner: windows-latest
+            flag: windows
+          - name: macOS
+            runner: macos-latest
+            flag: macos
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+
+      # mold is Linux-only, so it only applies to this one leg of the matrix.
+      - name: Install mold (faster Linux linker)
+        if: matrix.os.flag == 'linux'
+        uses: rui314/setup-mold@v1
+
+      # nextest and llvm-cov are pinned by mise.lock rather than resolved
+      # per-run, so a tool release cannot change CI behaviour on its own.
+      - uses: jdx/mise-action@v5
+        with:
+          cache: true
+
+      # Bootstrap tools first: mise installs on C: with a same-volume temporary rename.
+      # Storage still precedes Cargo caches so their post hooks run before drive teardown.
+      - name: Tune Windows runner
+        uses: ./.github/actions/setup-windows
+        if: runner.os == 'Windows'
+
+      - uses: jdx/mr-boxington-action@v1
+        with:
+          cache-generation: tests-${{ matrix.os.flag }}-v1
+
+      - name: Verify Windows build storage
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.github/actions/setup-windows/verify.ps1
+
+      - name: Run tests (with coverage)
+        env:
+          # %m signatures can collide; %b separates builds, but LLVM cannot read build IDs on macOS.
+          LLVM_PROFILE_FILE_NAME: ${{ runner.os == 'macOS' && '%m.profraw' || '%m-%b.profraw' }}
+          # %b requires a build ID in each instrumented binary; Darwin keeps its native linker settings.
+          RUSTFLAGS: ${{ runner.os == 'Windows' && '-C link-arg=/build-id' || runner.os == 'Linux' && '-C link-arg=-Wl,--build-id=sha1' || '' }}
+        run: mise run cover --profile ci --lcov --output-path lcov.info
+
+      # Debug runs need raw inputs even when a corrupt profile prevents generating lcov.info.
+      - name: Upload coverage artifacts
+        if: ${{ always() && runner.debug == '1' }}
+        # Diagnostic upload failures must not fail tests or block Codecov uploads.
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ matrix.os.flag }}-${{ github.run_attempt }}
+          path: |
+            lcov.info
+            target/llvm-cov-target/*.profraw
+            target/llvm-cov-target/*.profdata
+            target/llvm-cov-target/*-profraw-list
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          files: lcov.info
+          # Flagging each leg keeps the three reports distinguishable, so a
+          # partial upload is visible rather than looking like a coverage drop.
+          flags: ${{ matrix.os.flag }}
+
+      - name: Upload test results to Codecov
+        uses: codecov/codecov-action@v7
+        if: ${{ !cancelled() }}
+        with:
+          directory: target/nextest/ci
+          report_type: test_results
+
+  # `rust-version` in Cargo.toml is a promise. Without a job that keeps it, it
+  # drifts the first time anyone uses a newer language feature — and the
+  # breakage surfaces in a user's build, not here.
+  msrv:
+    name: 🧓 MSRV
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the MSRV from Cargo.toml
+        id: msrv
+        run: |
+          # A root package's explicit version wins; an inherited version comes from the workspace.
+          version="$(yq -p toml -o yaml -er '
+            ((.package."rust-version" | select(tag == "!!str")) // .workspace.package."rust-version") |
+            select(tag == "!!str" and . != "")
+          ' Cargo.toml)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.msrv.outputs.version }}
+
+      # This job is Linux-only, so mold always applies (see the lint job).
+      - uses: rui314/setup-mold@v1
+      - uses: jdx/mr-boxington-action@v1
+        with:
+          cache-generation: msrv-v1
+
+      # `check`, not `test`: dev-dependencies routinely require a newer
+      # toolchain than the crate itself, and the MSRV is a promise about
+      # consuming the library, not about developing it.
+      - name: Check
+        run: mbx check --locked --features cli --all-targets
+
+  # Link every target on PRs without paying release optimization/LTO costs.
+  build:
+    name: 🏗️ Build (${{ matrix.build.label }})
+    if: github.event_name == 'pull_request'
+    runs-on: ${{ matrix.build.runner }}
+    env:
+      RUSTFLAGS: -D warnings
+    strategy:
+      fail-fast: false
+      matrix:
+        build:
+          - { label: linux-amd64-musl, target: x86_64-unknown-linux-musl, runner: ubuntu-latest, cross: true }
+          - { label: darwin-arm64, target: aarch64-apple-darwin, runner: macos-latest }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.build.target }}
+      # Bootstrap the toolchain before relocating temporary storage, but keep cache cleanup before drive teardown.
+      - name: Tune Windows runner
+        uses: ./.github/actions/setup-windows
+        if: runner.os == 'Windows'
+      # This PR-only workload restores compatible baselines without saving PR-scoped archives.
+      - uses: jdx/mr-boxington-action@v1
+        with:
+          cache-generation: pr-build-${{ matrix.build.target }}-v1
+      - uses: taiki-e/install-action@cross
+        if: matrix.build.cross
+      # Exercise the same CRT choice as downloaded Windows release binaries.
+      - name: Statically link the MSVC C runtime
+        if: endsWith(matrix.build.target, 'windows-msvc')
+        run: echo "RUSTFLAGS=${RUSTFLAGS} -C target-feature=+crt-static" >> "$GITHUB_ENV"
+      - name: Verify Windows build storage
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.github/actions/setup-windows/verify.ps1
+      - name: Build
+        env:
+          TARGET: ${{ matrix.build.target }}
+          CROSS: ${{ matrix.build.cross }}
+        run: |
+          if [ "${CROSS:-}" = "true" ]; then
+            cross build --locked --features cli --target "$TARGET"
+          else
+            mbx build --locked --features cli --target "$TARGET"
+          fi
