@@ -82,7 +82,15 @@ pkg-fmt = "bin"
 pkg-url = "{ repo }/releases/download/{ version }/{{ crate }}_{ version }_{{ entry.asset }}{{ entry.ext }}"
 {%- endif %}
 {%- endfor %}
-{%- if bin_name != crate %}
+{%- if bin_feature %}
+
+# Opt-in, so that depending on the library never compiles the binary's
+# dependencies. Cargo skips the binary silently when the feature is off.
+[[bin]]
+name = "{{ bin_name }}"
+path = "src/main.rs"
+required-features = ["{{ bin_feature }}"]
+{%- elif bin_name != crate %}
 
 # Cargo names an automatic binary after the package, so a differently named one
 # has to be declared. Nothing else is: the library and a same-named binary are
@@ -133,7 +141,15 @@ strip = true
 # Errors & diagnostics. `thiserror` for typed errors inside the library,
 # `miette` to render them at the binary edge.
 thiserror = "2"
-{%- if has_bin %}
+{%- if bin_feature %}
+# `fancy` is the binary's terminal rendering: the `{{ bin_feature }}` feature turns it on.
+miette = "7"
+
+# CLI: optional, enabled by the `{{ bin_feature }}` feature only.
+clap = { version = "4", features = ["derive", "env", "wrap_help"], optional = true }
+console = { version = "0.16", optional = true }
+demand = { version = "2", optional = true }
+{%- elif has_bin %}
 miette = { version = "7", features = ["fancy"] }
 
 # CLI
@@ -149,6 +165,13 @@ miette = "7"
 # Configuration & serialisation
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
+{%- if bin_feature %}
+
+[features]
+default = []
+# Everything only the binary needs. Add its future dependencies here too.
+{{ bin_feature }} = ["dep:clap", "dep:console", "dep:demand",{% if man_pages %} "dep:clap_mangen", "dep:clap_complete",{% endif %} "miette/fancy"]
+{%- endif %}
 
 [dev-dependencies]
 {%- if has_bin %}
@@ -164,8 +187,14 @@ pretty_assertions = "1"
 [build-dependencies]
 # Same derive feature as [dependencies]' `clap`, since build.rs recompiles
 # src/cli.rs from scratch rather than linking against the library crate.
+{%- if bin_feature %}
+clap = { version = "4", features = ["derive", "env", "wrap_help"], optional = true }
+clap_mangen = { version = "0.2", optional = true }
+clap_complete = { version = "4", optional = true }
+{%- else %}
 clap = { version = "4", features = ["derive", "env", "wrap_help"] }
 clap_mangen = "0.2"
 clap_complete = "4"
+{%- endif %}
 {%- endif %}
 {%- endif %}

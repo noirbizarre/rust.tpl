@@ -84,7 +84,7 @@ depends = ["format", "lint", "lint:actions", "lint:md", "build", "test"]
 
 [tasks.build]
 description = "Build the project"
-run = "cargo build{% if has_bin or is_workspace %} --locked{% endif %}"
+run = "cargo build{% if has_bin or is_workspace %} --locked{% endif %}{{ bin_flags }}"
 sources = [
   "Cargo.toml",
   "Cargo.lock",
@@ -118,12 +118,12 @@ outputs = [
 [tasks.test]
 description = "Run tests (accepts nextest selectors)"
 raw_args = true
-run = "cargo nextest run{% if has_bin or is_workspace %} --locked{% endif %}"
+run = "cargo nextest run{% if has_bin or is_workspace %} --locked{% endif %}{{ bin_flags }}"
 
 [tasks.cover]
 description = "Run tests with coverage"
 raw_args = true
-run = "cargo llvm-cov nextest{% if has_bin or is_workspace %} --locked{% endif %}"
+run = "cargo llvm-cov nextest{% if has_bin or is_workspace %} --locked{% endif %}{{ bin_flags }}"
 
 [tasks.format]
 description = "Format the code"
@@ -178,11 +178,11 @@ depends = ["check"]
 [tasks.cli]
 description = "Run {{ bin_name }} from source"
 raw_args = true
-run = "cargo run --locked --bin {{ bin_name }} --"
+run = "cargo run --locked{{ bin_flags }} --bin {{ bin_name }} --"
 
 [tasks.setup]
 description = "Install {{ bin_name }} locally, into ~/.cargo/bin"
-run = "cargo install --locked --path . --force"
+run = "cargo install --locked --path .{{ bin_flags }} --force"
 {%- if man_pages %}
 
 [tasks.man]
@@ -194,7 +194,7 @@ tools = { jq = "latest" }
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
-out=$(cargo build --locked --message-format=json 2>/dev/null \
+out=$(cargo build --locked{{ bin_flags }} --message-format=json 2>/dev/null \
   | jq -r 'select(.reason == "build-script-executed") | select(.package_id | test("{{ crate }}")) | .out_dir' \
   | tail -n 1)
 test -n "$out" || { echo "could not locate OUT_DIR" >&2; exit 1; }

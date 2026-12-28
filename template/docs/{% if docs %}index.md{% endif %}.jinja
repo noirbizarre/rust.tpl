@@ -15,7 +15,7 @@
 {% if has_bin %}
 {%- if publish %}
 ```bash
-cargo install --locked {{ crate }}
+cargo install --locked {{ crate }}{{ bin_flags }}
 ```
 {% endif %}
 Or download a binary for your platform from the

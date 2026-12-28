@@ -10,17 +10,32 @@
 //!
 //! `mise run man` collects them into `dist/`.
 
+{%- if bin_feature %}
+//!
+//! Nothing is generated without the `{{ bin_feature }}` feature: the library must build
+//! without clap.
+
+#![cfg_attr(not(feature = "{{ bin_feature }}"), allow(unused))]
+{%- endif %}
+
 use std::path::PathBuf;
 use std::{env, fs, io};
 
-use clap::CommandFactory;
-use clap_complete::Shell;
+{% if bin_feature %}#[cfg(feature = "{{ bin_feature }}")]
+{% endif %}use clap::CommandFactory;
+{% if bin_feature %}#[cfg(feature = "{{ bin_feature }}")]
+{% endif %}use clap_complete::Shell;
 
-#[path = "src/cli.rs"]
+{% if bin_feature %}#[cfg(feature = "{{ bin_feature }}")]
+{% endif %}#[path = "src/cli.rs"]
 #[allow(dead_code)]
 mod cli;
 
-fn main() -> io::Result<()> {
+{% if bin_feature %}#[cfg(not(feature = "{{ bin_feature }}"))]
+fn main() {}
+
+#[cfg(feature = "{{ bin_feature }}")]
+{% endif %}fn main() -> io::Result<()> {
     println!("cargo:rerun-if-changed=src/cli.rs");
     println!("cargo:rerun-if-changed=build.rs");
 

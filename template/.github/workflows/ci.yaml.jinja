@@ -303,7 +303,7 @@ jobs:
       # consuming the library, not about developing it.
       - name: Check
 {%- endraw %}
-        run: {{ 'mbx' if mbx else 'cargo' }} check{% if has_bin or is_workspace %} --locked{% endif %} --all-targets
+        run: {{ 'mbx' if mbx else 'cargo' }} check{% if has_bin or is_workspace %} --locked{% endif %}{{ bin_flags }} --all-targets
 {%- raw %}
 {%- endraw %}
 {%- endif %}
@@ -381,9 +381,9 @@ jobs:
 {%- endif %}
         run: |
           if [ "${CROSS:-}" = "true" ]; then
-            cross build --locked --target "$TARGET"
+            cross build --locked{{ bin_flags }} --target "$TARGET"
           else
-            {{ 'mbx' if mbx else 'cargo' }} build --locked --target "$TARGET"
+            {{ 'mbx' if mbx else 'cargo' }} build --locked{{ bin_flags }} --target "$TARGET"
           fi
 {%- if rolling_prerelease %}
 

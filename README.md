@@ -65,7 +65,7 @@ Answered at `init`, stored in `.config/git.tpl.toml`, reused on every update.
 `docs_accent`, `logos`, `mbx`.
 
 Only asked when the shape contains a binary (`binary`, `library+binary`):
-`bin_name`, `man_pages`, `archive`, `service`, `targets`, `homebrew`,
+`bin_name`, `bin_feature` (`library+binary` only), `man_pages`, `archive`, `service`, `targets`, `homebrew`,
 `homebrew_tap`, `aur`, `rolling_prerelease`.
 
 Projects rendered before `kind` existed carry `workspace = true|false` in
@@ -98,6 +98,12 @@ A few of these deserve a note:
   defaults. On update, git-tpl automatically converts saved integer year answers
   to strings and saves the converted answer in `.config/git.tpl.toml`; no manual
   quoting is needed. Explicit answer files must supply a string year.
+- **`bin_feature`** names a Cargo feature that gates the binary, such as `cli`.
+  It is empty by default, which always builds the binary. When set, the binary
+  gets `required-features`, its dependencies become optional, and every rendered
+  build, test, run and install command enables the feature. Depending on the
+  library then never compiles clap. Users install the binary with
+  `cargo install <crate> --features cli`.
 - **`targets`** is a `multi_choice` over `data/targets.toml`, which also carries
   the runner, asset name, `cross` flag and executable extension each target
   needs in the PR and publication matrices.

@@ -122,6 +122,17 @@ when = "{{ has_bin }}"
 # safe by construction. See git-tpl's ADR-025.
 default_when_skipped = true
 
+[questions.bin_feature]
+type = "string"
+prompt = "Cargo feature gating the binary (empty: always built)"
+help = "For example `cli`. Keeps the binary's dependencies out of the library's normal dependency set."
+default = ""
+pattern = "^([a-z0-9]+(-[a-z0-9]+)*)?$"
+message = "must be empty or lowercase alphanumeric words separated by single dashes"
+# Without a library there is nobody to spare the binary's dependencies.
+when = "{{ kind == 'library+binary' }}"
+default_when_skipped = true
+
 # --- Optional slots ---------------------------------------------------------
 
 [questions.mbx]
@@ -343,6 +354,11 @@ category_choices = "{{ data.crates_io_categories.category_slugs | map(attribute=
 is_workspace = "{{ kind == 'workspace' }}"
 has_bin = "{{ kind in ['binary', 'library+binary'] }}"
 has_lib = "{{ kind in ['library', 'library+binary'] }}"
+
+# Appended to every Cargo command that has to reach the binary. Cargo skips a
+# binary whose `required-features` are off without an error, so a forgotten
+# flag only surfaces later, as a missing executable.
+bin_flags = "{{ ' --features ' ~ bin_feature if bin_feature else '' }}"
 
 # Cargo turns dashes into underscores for the library's Rust identifier, and
 # doing it here means the two can never disagree.

@@ -1,0 +1,73 @@
+# Library + binary with the binary behind a Cargo feature.
+#
+# Cargo skips a binary whose `required-features` are off without an error, so
+# the commands below prove both sides: the tasks do produce the executable, and
+# the library builds without any of its dependencies.
+
+snapshot = true
+
+[answers]
+owner = "noirbizarre"
+author = "Axel H. <noirbizarre@gmail.com>"
+copyright_holder = "Axel H."
+copyright_year = "2026"
+crate = "gated-example"
+description = "A library with an opt-in binary"
+kind = "library+binary"
+bin_feature = "cli"
+keywords = "cli"
+categories = ["command-line-utilities"]
+msrv = true
+man_pages = true
+archive = true
+mbx = true
+publish = true
+docs = false
+targets = ["x86_64-unknown-linux-musl", "aarch64-apple-darwin"]
+
+[expect]
+files = ["src/lib.rs", "src/main.rs", "src/cli.rs", "build.rs"]
+
+[expect.contains]
+"Cargo.toml" = ["[[bin]]", 'required-features = ["cli"]', "[features]", '"miette/fancy"']
+"README.md" = ["cargo install --locked gated-example --features cli"]
+"mise.toml" = [
+  'run = "cargo build --locked --features cli"',
+  'run = "cargo nextest run --locked --features cli"',
+  'run = "cargo llvm-cov nextest --locked --features cli"',
+  'run = "cargo run --locked --features cli --bin gated-example --"',
+  'run = "cargo install --locked --path . --features cli --force"',
+  "cargo build --locked --features cli --message-format=json",
+]
+".github/workflows/ci.yaml" = [
+  "run: mbx check --locked --features cli --all-targets",
+  'cross build --locked --features cli --target "$TARGET"',
+  'mbx build --locked --features cli --target "$TARGET"',
+]
+".github/workflows/publish-release.yaml" = [
+  'cross build --release --locked --features cli --target "$TARGET"',
+  'mbx build --release --locked --features cli --target "$TARGET"',
+  "mbx build --locked --features cli --message-format=json",
+]
+
+[commands]
+rendered = [
+  "mise trust mise.toml",
+  "cargo generate-lockfile",
+  "mise run lint",
+  "mise test",
+  "mise run build",
+  "test -x target/debug/gated-example",
+  "mise run man",
+  "test -f dist/man/gated-example.1",
+  "cargo check --locked --no-default-features",
+  '''bash -euo pipefail -c '
+    tree=$(cargo tree --locked --no-default-features -e normal,build --prefix none)
+    ! grep -Eq "^(clap|clap_mangen|clap_complete|console|demand) " <<< "$tree"
+  ' ''',
+  # prek requires files to be git-tracked
+  "git init -q",
+  "git add .",
+  "prek -a",
+  "gh ship validate",
+]

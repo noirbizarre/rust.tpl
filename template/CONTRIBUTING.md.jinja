@@ -160,7 +160,7 @@ and checks the debug{% if has_bin and has_lib %} binary and library outputs{% el
 Extend `tasks.build.sources` for external path dependencies or build assets.
 Adjust its outputs for custom target directories or compilation targets.
 After changing environment-only inputs such as `RUSTFLAGS` or `RUSTUP_TOOLCHAIN`,
-use `mise run --force build`. Use `mise exec -- cargo build{% if has_bin or is_workspace %} --locked{% endif %}` directly for one-off
+use `mise run --force build`. Use `mise exec -- cargo build{% if has_bin or is_workspace %} --locked{% endif %}{{ bin_flags }}` directly for one-off
 profile/target options.
 
 | Command | What it does |
