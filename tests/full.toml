@@ -138,7 +138,7 @@ files = [
   "run: ./.github/actions/setup-windows/verify.ps1",
 ]
 "zensical.toml" = ['accent = "deep orange"', 'logo = "images/icon.svg"', 'favicon = "images/icon.svg"']
-"mise.toml" = ["docs:build", "lint:md", 'rumdl check .', 'tools = { rumdl = "0.3.2" }', "[tasks.man]", 'mr_boxington = true', 'mr-boxington = "latest"', 'version = "stable"', '# --- begin project-specific tools ---', '# --- end project-specific tools ---']
+"mise.toml" = ["docs:build", "lint:md", 'rumdl check .', 'tools = { rumdl = "0.4.5" }', "[tasks.man]", 'mr_boxington = true', 'mr-boxington = "latest"', 'version = "stable"', '# --- begin project-specific tools ---', '# --- end project-specific tools ---']
 ".config/rumdl.toml" = [
   'exclude = ["./CHANGELOG.md"]',
   "# https://rumdl.dev/md013/\n[MD013]",

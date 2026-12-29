@@ -76,7 +76,7 @@ files = [
   "publish = false",
   "[package.metadata.binstall.overrides.x86_64-unknown-linux-gnu]",
 ]
-"mise.toml" = ['tasks."tpl:check"', 'tasks."tpl:merge"', "lint:md", 'rumdl check .', 'tools = { rumdl = "0.3.2" }', '[hooks]', 'postinstall = [', '"prek install"', '# --- begin project-specific tools ---', '# --- end project-specific tools ---']
+"mise.toml" = ['tasks."tpl:check"', 'tasks."tpl:merge"', "lint:md", 'rumdl check .', 'tools = { rumdl = "0.4.5" }', '[hooks]', 'postinstall = [', '"prek install"', '# --- begin project-specific tools ---', '# --- end project-specific tools ---']
 ".github/workflows/ci.yaml" = [
   "run: mise run cover --profile ci --lcov --output-path lcov.info",
   "run: mise run lint", "run: mise run ship:validate",

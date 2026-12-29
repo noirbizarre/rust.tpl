@@ -104,12 +104,12 @@ assert_cmd = "2"
 predicates = "3"
 tempfile = "3"
 insta = { version = "1", features = ["filters"] }
-rstest = "0.26"
+rstest = "0.29"
 pretty_assertions = "1"
 
 [build-dependencies]
 # Same derive feature as [dependencies]' `clap`, since build.rs recompiles
 # src/cli.rs from scratch rather than linking against the library crate.
 clap = { version = "4", features = ["derive", "env", "wrap_help"], optional = true }
-clap_mangen = { version = "0.2", optional = true }
+clap_mangen = { version = "0.3", features = ["env"], optional = true }
 clap_complete = { version = "4", optional = true }
