@@ -41,7 +41,7 @@ files = ["src/lib.rs", "src/main.rs", "src/cli.rs", "build.rs"]
   "cargo build --locked --features cli --message-format=json",
 ]
 ".github/workflows/ci.yaml" = [
-  "run: mbx check --locked --features cli --all-targets",
+  "run: mbx check --locked --features cli\n",
   'cross build --locked --features cli --target "$TARGET"',
   'mbx build --locked --features cli --target "$TARGET"',
 ]

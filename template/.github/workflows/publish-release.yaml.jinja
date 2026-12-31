@@ -31,7 +31,13 @@ env:
   MISE_NO_HOOKS: "1"
   RUSTUP_MAX_RETRIES: "10"
   RUSTFLAGS: -D warnings
+{%- endraw %}
+{%- if has_bin %}
   # gh-ship runs on the version tag; main CI publishes to the rolling channel.
+{%- else %}
+  # gh-ship runs on the version tag.
+{%- endif %}
+{%- raw %}
   TAG: ${{ startsWith(inputs.ref || github.ref, 'refs/tags/') && github.ref_name || vars.PRERELEASE_NAME || 'development' }}
 
 jobs:
@@ -283,7 +289,11 @@ jobs:
         if: startsWith(inputs.ref || github.ref, 'refs/tags/')
 {%- endif %}
 {%- endif %}
+{%- if has_bin %}
       # Last: an irreversible crates.io publication must follow successful binary uploads.
+{%- else %}
+      # A crates.io publication cannot be undone.
+{%- endif %}
       - name: Check whether this version is already published
         id: existing
         if: startsWith(inputs.ref || github.ref, 'refs/tags/')
@@ -300,7 +310,7 @@ jobs:
         if: startsWith(inputs.ref || github.ref, 'refs/tags/') && steps.existing.outputs.published == 'false'
       - name: Publish to crates.io
         if: startsWith(inputs.ref || github.ref, 'refs/tags/') && steps.existing.outputs.published == 'false'
-        run: {{ 'mbx' if mbx else 'cargo' }} publish --locked
+        run: {{ 'mbx' if mbx else 'cargo' }} publish{% if has_bin or is_workspace %} --locked{% endif %}
         env:
           CARGO_REGISTRY_TOKEN: ${{ '{{' }} steps.auth.outputs.token {{ '}}' }}
 {%- elif not has_bin %}

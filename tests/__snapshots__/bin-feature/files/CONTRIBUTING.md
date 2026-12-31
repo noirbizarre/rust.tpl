@@ -142,10 +142,12 @@ profile/target options.
 
 | Command | What it does |
 |---|---|
+| `mise default` | Format, lint, build and test |
 | `mise build` | Build the project |
 | `mise cli` | Run `gated-example` from source (passes flags through) |
 | `mise man` | Collect the generated man page and shell completions into `dist/` |
 | `mise test` | Run the tests (accepts nextest selectors) |
+| `mise test:doc` | Run the documentation tests |
 | `mise cover` | Run the tests with coverage |
 | `mise format` | Format |
 | `mise format:check` | Check formatting without rewriting |
@@ -157,6 +159,7 @@ profile/target options.
 | `mise ci` | `check` |
 | `mise changelog` | Preview the changelog for unreleased commits |
 | `mise release` | Show the version the next release would take |
+| `mise ship:validate` | Check the release setup with the `gh ship` extension |
 | `mise tpl:update` | Bring the rendered template ref up to date |
 | `mise tpl:diff` | Show what merging the template would change |
 | `mise tpl:merge` | Merge the updated rendered template |
@@ -181,6 +184,9 @@ individually rather than launching every check in parallel by default.
   ```sh
   mise test -p <package> -E 'test(<test_name>)'
   ```
+
+  After changing a library's public API or documentation examples, also run
+  `mise test:doc`.
 
 - **Documentation, workflows or tooling:** run the relevant checks, such as
   `mise lint:md`, `mise spell` or `mise lint:actions`.

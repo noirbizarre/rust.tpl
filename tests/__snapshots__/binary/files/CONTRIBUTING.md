@@ -63,6 +63,7 @@ profile/target options.
 
 | Command | What it does |
 |---|---|
+| `mise default` | Format, lint, build and test |
 | `mise build` | Build the project |
 | `mise cli` | Run `bx` from source (passes flags through) |
 | `mise man` | Collect the generated man page and shell completions into `dist/` |
@@ -78,6 +79,7 @@ profile/target options.
 | `mise ci` | `check` |
 | `mise changelog` | Preview the changelog for unreleased commits |
 | `mise release` | Show the version the next release would take |
+| `mise ship:validate` | Check the release setup with the `gh ship` extension |
 | `mise tpl:update` | Bring the rendered template ref up to date |
 | `mise tpl:diff` | Show what merging the template would change |
 | `mise tpl:merge` | Merge the updated rendered template |

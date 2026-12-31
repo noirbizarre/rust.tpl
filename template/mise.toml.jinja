@@ -80,7 +80,7 @@ postinstall = [
 # --- Everyday ---------------------------------------------------------------
 [tasks.default]
 description = "Run format, lint, build and test"
-depends = ["format", "lint", "lint:actions", "lint:md", "build", "test"]
+depends = ["format", "lint", "lint:actions", "lint:md", "build", "test"{% if has_lib or is_workspace %}, "test:doc"{% endif %}]
 
 [tasks.build]
 description = "Build the project"
@@ -120,6 +120,27 @@ description = "Run tests (accepts nextest selectors)"
 raw_args = true
 run = "cargo nextest run{% if has_bin or is_workspace %} --locked{% endif %}{{ bin_flags }}"
 
+{% if is_workspace -%}
+[tasks."test:doc"]
+description = "Run the documentation tests, which nextest does not run"
+# `cargo test --doc` fails when no member has a library, so look for one first.
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+metadata=$(cargo metadata --format-version 1 --no-deps)
+if [[ "$metadata" != *'"doctest":true'* ]]; then
+  echo "no library target, so there are no documentation tests to run"
+  exit 0
+fi
+cargo test --doc --locked
+"""
+
+{% elif has_lib -%}
+[tasks."test:doc"]
+description = "Run the documentation tests, which nextest does not run"
+run = "cargo test --doc{% if has_bin %} --locked{% endif %}{{ bin_flags }}"
+
+{% endif -%}
 [tasks.cover]
 description = "Run tests with coverage"
 raw_args = true
@@ -165,7 +186,7 @@ run = "cargo insta review"
 
 [tasks.check]
 description = "Run every check that does not modify the working tree"
-depends = ["format:check", "lint", "lint:actions", "lint:md", "spell", "test"]
+depends = ["format:check", "lint", "lint:actions", "lint:md", "spell", "test"{% if has_lib or is_workspace %}, "test:doc"{% endif %}]
 
 [tasks.ci]
 description = "Run the comprehensive local checks (CI also covers other platforms and the release setup)"

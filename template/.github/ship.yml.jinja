@@ -39,5 +39,7 @@ pull_request:
 
 release:
   draft: true
+{%- if has_bin %}
   # The publisher also accepts the invoking main CI run's SHA for development builds.
+{%- endif %}
   publish_input: ref

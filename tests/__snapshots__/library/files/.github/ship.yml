@@ -39,5 +39,4 @@ pull_request:
 
 release:
   draft: true
-  # The publisher also accepts the invoking main CI run's SHA for development builds.
   publish_input: ref

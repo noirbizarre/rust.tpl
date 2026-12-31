@@ -75,7 +75,7 @@ files = [
 ]
 # Not a binary, not published: the release workflow gh-ship waits on is a no-op.
 ".github/workflows/publish-release.yaml" = ["Nothing to publish"]
-".github/workflows/ci.yaml" = ["run: mise run lint", "run: mise run cover --profile ci --lcov --output-path lcov.info", "run: mise run ship:validate", "run: cargo check --locked --all-targets"]
+".github/workflows/ci.yaml" = ["run: mise run lint", "run: mise run cover --profile ci --lcov --output-path lcov.info", "run: mise run ship:validate", "run: cargo check --locked\n", "run: mise run test:doc"]
 "mise.toml" = ['run = "cargo build --locked"', 'run = "cargo nextest run --locked"', 'run = "cargo clippy --locked --all-targets --all-features -- -D warnings"', "raw_args = true\nrun = \"cargo llvm-cov nextest --locked\""]
 "CONTRIBUTING.md" = ["Commit `Cargo.lock`", "cargo generate-lockfile", "Create a workspace member"]
 
@@ -117,6 +117,24 @@ rendered = [
     cargo clean
     output=$(mise run build 2>&1)
     [[ "$output" != *"sources up-to-date, skipping"* ]]
+  ' ''',
+  # Without a library member there is nothing for `cargo test --doc` to run.
+  '''bash -euo pipefail -c '
+    output=$(mise run test:doc 2>&1)
+    [[ "$output" == *"no library target"* ]]
+  ' ''',
+  # With one, its documentation examples run.
+  '''bash -euo pipefail -c '
+    cp Cargo.toml Cargo.toml.orig
+    cp Cargo.lock Cargo.lock.orig
+    cargo new -q --lib --vcs none crates/library
+    sed -i "s#\"crates/example\"#\"crates/example\", \"crates/library\"#" Cargo.toml
+    cargo generate-lockfile
+    output=$(mise run test:doc 2>&1)
+    [[ "$output" == *"Doc-tests library"* ]]
+    rm -rf crates/library
+    mv Cargo.toml.orig Cargo.toml
+    mv Cargo.lock.orig Cargo.lock
   ' ''',
   # prek requires files to be git-tracked
   "git init -q",

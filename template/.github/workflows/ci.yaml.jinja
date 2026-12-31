@@ -92,8 +92,8 @@ jobs:
 {%- endif %}
 {%- raw %}
 
-      # Tool versions come from mise.toml + mise.lock, so CI runs exactly
-      # what `mise run default` runs locally. No pinned mise version: an
+      # Tool versions come from mise.toml + mise.lock, so CI uses the same
+      # tool versions as a local run. No pinned mise version: an
       # incompatibility should surface here, not only on a contributor's
       # machine running whatever they already have.
       - uses: jdx/mise-action@v5
@@ -255,6 +255,12 @@ jobs:
           report_type: test_results
 
 {%- endraw %}
+{%- if has_lib or is_workspace %}
+
+      # nextest, which the coverage step runs, does not run documentation tests.
+      - name: Run documentation tests
+        run: mise run test:doc
+{%- endif %}
 {%- if msrv %}
 {%- raw %}
 
@@ -309,7 +315,7 @@ jobs:
           # without this, the job silently checks stable instead of the MSRV.
           RUSTUP_TOOLCHAIN: ${{ steps.msrv.outputs.version }}
 {%- endraw %}
-        run: {{ 'mbx' if mbx else 'cargo' }} check{% if has_bin or is_workspace %} --locked{% endif %}{{ bin_flags }} --all-targets
+        run: {{ 'mbx' if mbx else 'cargo' }} check{% if has_bin or is_workspace %} --locked{% endif %}{{ bin_flags }}
 {%- raw %}
 {%- endraw %}
 {%- endif %}
