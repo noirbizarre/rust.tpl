@@ -1,0 +1,15 @@
+message = """
+New projects only declare the dependencies that the generated code uses. \
+Merging this update can therefore remove dependencies that your project needs, \
+without a conflict when their lines are unchanged. \
+If you use insta, set `insta = true` in `.config/git.tpl.toml` before updating \
+to keep the dependency and the `snapshots` task. \
+After merging, restore the others you use with `cargo add` (`console`, \
+`demand`, `serde`, `serde_json`) or `cargo add --dev` (`assert_cmd`, \
+`predicates`, `tempfile`, `rstest`, `pretty_assertions`), with the features \
+you had enabled. \
+Binaries now render diagnostics with `miette-console` instead of miette's \
+`fancy` feature, which requires Rust 1.88: raise `msrv_version` if it is lower. \
+If you customized `MietteHandlerOpts`, port it to `ConsoleHandler::builder()` \
+or keep `fancy`.\
+"""

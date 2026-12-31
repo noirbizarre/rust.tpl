@@ -1,0 +1,19 @@
+# A workspace has no dev-dependencies of its own: members inherit insta.
+[answers]
+owner = "example"
+author = "Example Author"
+copyright_year = "2026"
+crate = "insta-workspace-example"
+description = "Snapshot tests in a workspace"
+kind = "workspace"
+insta = true
+docs = false
+
+[expect.contains]
+"Cargo.toml" = ['insta = { version = "1", features = ["filters"] }']
+"mise.toml" = ["[tasks.snapshots]"]
+"CONTRIBUTING.md" = ["`mise snapshots`"]
+".gitignore" = ["*.snap.new"]
+
+[expect.lacks]
+"Cargo.toml" = ["[dev-dependencies]"]

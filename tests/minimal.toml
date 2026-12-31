@@ -19,6 +19,7 @@ bin_name = "minimal-example"
 kind = "library+binary"
 msrv = false
 mbx = false
+insta = false
 publish = false
 docs = false
 targets = ["x86_64-unknown-linux-gnu"]
@@ -108,12 +109,26 @@ files = [
 ".github/workflows/prepare-release.yaml" = ["fetch-tags:"]
 "CONTRIBUTING.md" = ["Settings → Pages", "Trusted Publishing", "prek install", "commitlint"]
 "prek.toml" = ["commitlint", "markdownlint", 'docs/.*\\.md']
-".gitignore" = ["commitlint", "node_modules/"]
+".gitignore" = ["*.snap.new", "commitlint", "node_modules/"]
 ".github/workflows/publish-release.yaml" = ["crates.io", "Package the Unix binaries", "gzip -n", "jdx/mr-boxington-action@"]
-"mise.toml" = ["mr_boxington", "mr-boxington", "RUSTUP_TOOLCHAIN", "MBX_GC_AUTO", "MBX_TARGET_VIEWS", "markdownlint", "npx", '"docs/"']
+"mise.toml" = ["[tasks.snapshots]", "mr_boxington", "mr-boxington", "RUSTUP_TOOLCHAIN", "MBX_GC_AUTO", "MBX_TARGET_VIEWS", "markdownlint", "npx", '"docs/"']
 # Cargo's automatic targets are enough when the binary is named after the
 # crate, so neither explicit section is emitted.
-"Cargo.toml" = ["[lib]", "[[bin]]"]
+"Cargo.toml" = [
+  "[lib]",
+  "[[bin]]",
+  "\ninsta = ",
+  "\nconsole = ",
+  "\ndemand = ",
+  "\nserde = ",
+  "\nserde_json = ",
+  "\nrstest = ",
+  "\npretty_assertions = ",
+  "\ntempfile = ",
+  "\nassert_cmd = ",
+  "\npredicates = ",
+  '"fancy"',
+]
 # The mirror of full.toml's positive assertion (`"crates.io"` present at
 # publish-release.yaml:70): publish = false must drop the whole crates.io
 # steps, not merely leave them unexercised.

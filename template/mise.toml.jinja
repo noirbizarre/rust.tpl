@@ -154,12 +154,14 @@ description = "Lint all project Markdown"
 tools = { rumdl = "0.4.5" }
 # The shared rumdl config excludes the generated root CHANGELOG.md.
 run = "rumdl check ."
+{%- if insta %}
 
 [tasks.snapshots]
 description = "Review and update insta snapshots interactively"
 # cargo-insta is declared here as only used once by this task
 tools = { "cargo:cargo-insta" = "latest" }
 run = "cargo insta review"
+{%- endif %}
 
 [tasks.check]
 description = "Run every check that does not modify the working tree"

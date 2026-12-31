@@ -80,33 +80,23 @@ strip = true
 # favour of the project if `git tpl update` ever touches it.
 
 [dependencies]
-# Errors & diagnostics. `thiserror` for typed errors inside the library,
-# `miette` to render them at the binary edge.
+# Errors & diagnostics. `thiserror` for typed errors, `miette` for the help
+# and codes they carry.
 thiserror = "2"
-# `fancy` is the binary's terminal rendering: the `cli` feature turns it on.
 miette = "7"
 
 # CLI: optional, enabled by the `cli` feature only.
 clap = { version = "4", features = ["derive", "env", "wrap_help"], optional = true }
-console = { version = "0.16", optional = true }
-demand = { version = "2", optional = true }
-
-# Configuration & serialisation
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
+# Renders the diagnostics in the terminal, in place of miette's `fancy` feature.
+miette-console = { version = "0.1", optional = true }
 
 [features]
 default = []
 # Everything only the binary needs. Add its future dependencies here too.
-cli = ["dep:clap", "dep:console", "dep:demand", "dep:clap_mangen", "dep:clap_complete", "miette/fancy"]
+cli = ["dep:clap", "dep:miette-console", "dep:clap_mangen", "dep:clap_complete"]
 
 [dev-dependencies]
-assert_cmd = "2"
-predicates = "3"
-tempfile = "3"
-insta = { version = "1", features = ["filters"] }
-rstest = "0.29"
-pretty_assertions = "1"
+# Add the test helpers the project needs, for example `cargo add --dev rstest`.
 
 [build-dependencies]
 # Same derive feature as [dependencies]' `clap`, since build.rs recompiles
