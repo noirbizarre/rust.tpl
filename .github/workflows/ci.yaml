@@ -29,9 +29,10 @@ env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: full
 
+# Only runs of the same PR share a group; every push to main gets its own.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   lint:

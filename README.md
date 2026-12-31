@@ -223,6 +223,11 @@ It has two jobs: an optimized build matrix
 that stages final filenames, then one publisher with shared packaging, checksums and uploads.
 Both matrices use `matrix.build` objects and short platform labels such as `linux-amd64`.
 
+CI runs of main are independent: each push is tested without waiting for the previous one.
+Only the `prerelease` job queues, so an older commit cannot overwrite a newer prerelease.
+GitHub keeps a single pending job in that queue: when several pushes arrive during a
+publication, only the latest one is published next.
+
 Every checkout uses the recorded run SHA. gh-ship dispatches on the version tag with
 a qualified ref such as `refs/tags/0.1.2`; main CI passes its run SHA for prereleases.
 For manual housekeeping, select main in Run workflow and leave ref blank: the run's
