@@ -58,9 +58,10 @@ env:
 {%- endif %}
 {%- raw %}
 
+# Only runs of the same PR share a group; every push to main gets its own.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   lint:
@@ -395,6 +396,11 @@ jobs:
   prerelease:
     name: 🚀 Development prerelease
     if: ${{ '{{' }} github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == '{{ owner }}/{{ crate }}' {{ '}}' }}
+    # Runs of main are independent, so queue here: an older commit must not overwrite a newer prerelease.
+    # Never reuse the called workflow's `publish-release` group: the two would deadlock.
+    concurrency:
+      group: prerelease
+      cancel-in-progress: false
 {%- if publish or gh_ship_token_mode == 'token' %}
     # Reusable workflows cannot elevate permissions beyond their caller.
     permissions:
