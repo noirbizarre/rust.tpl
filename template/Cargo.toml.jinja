@@ -136,53 +136,45 @@ strip = true
 # Shared versions for member crates to inherit via `dep = { workspace = true }`.
 # Owned by the project and Dependabot from here, same deal as [dependencies]
 # in the single-crate shapes.
+{%- if insta %}
+insta = { version = "1", features = ["filters"] }
+{%- endif %}
 {%- else %}
 
 [dependencies]
-# Errors & diagnostics. `thiserror` for typed errors inside the library,
-# `miette` to render them at the binary edge.
+# Errors & diagnostics. `thiserror` for typed errors, `miette` for the help
+# and codes they carry.
 thiserror = "2"
-{%- if bin_feature %}
-# `fancy` is the binary's terminal rendering: the `{{ bin_feature }}` feature turns it on.
+{%- if not has_bin %}
+# No terminal rendering: a library should leave it to whoever links it.
+{%- endif %}
 miette = "7"
+{%- if bin_feature %}
 
 # CLI: optional, enabled by the `{{ bin_feature }}` feature only.
 clap = { version = "4", features = ["derive", "env", "wrap_help"], optional = true }
-console = { version = "0.16", optional = true }
-demand = { version = "2", optional = true }
+# Renders the diagnostics in the terminal, in place of miette's `fancy` feature.
+miette-console = { version = "0.1", optional = true }
 {%- elif has_bin %}
-miette = { version = "7", features = ["fancy"] }
 
 # CLI
 clap = { version = "4", features = ["derive", "env", "wrap_help"] }
-console = "0.16"
-demand = "2"
-{%- else %}
-# No `fancy` feature: that is the binary's terminal rendering, and a library
-# should leave it to whoever links it.
-miette = "7"
+# Renders the diagnostics in the terminal, in place of miette's `fancy` feature.
+miette-console = "0.1"
 {%- endif %}
-
-# Configuration & serialisation
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
 {%- if bin_feature %}
 
 [features]
 default = []
 # Everything only the binary needs. Add its future dependencies here too.
-{{ bin_feature }} = ["dep:clap", "dep:console", "dep:demand",{% if man_pages %} "dep:clap_mangen", "dep:clap_complete",{% endif %} "miette/fancy"]
+{{ bin_feature }} = ["dep:clap", "dep:miette-console"{% if man_pages %}, "dep:clap_mangen", "dep:clap_complete"{% endif %}]
 {%- endif %}
 
 [dev-dependencies]
-{%- if has_bin %}
-assert_cmd = "2"
-predicates = "3"
-{%- endif %}
-tempfile = "3"
+# Add the test helpers the project needs, for example `cargo add --dev rstest`.
+{%- if insta %}
 insta = { version = "1", features = ["filters"] }
-rstest = "0.29"
-pretty_assertions = "1"
+{%- endif %}
 {%- if man_pages %}
 
 [build-dependencies]

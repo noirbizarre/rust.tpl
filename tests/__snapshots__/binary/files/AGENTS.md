@@ -34,8 +34,8 @@ modules of the binary, not into a `lib.rs`.
 says what. Ideally naming the failure it prevents. A comment that restates the
 code is worse than none.
 
-**Errors are typed and actionable.** `thiserror` for the error type, `miette` to render it at the
-binary edge. A diagnostic must carry the two things the user does not
+**Errors are typed and actionable.** `thiserror` and `miette`'s `Diagnostic` for the
+error type, `miette-console` to render it at the binary edge. A diagnostic must carry the two things the user does not
 already know: what specifically failed, and what to do about it. Diagnostic
 codes are `binary_example::<module>::<kind>`, and a code is a public identifier
 users grep for — renaming one is a breaking change.

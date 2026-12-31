@@ -58,14 +58,21 @@ files = [
   "[[bin]]",
   "binstall",
   "clap",
-  "console",
-  "demand",
-  'features = ["fancy"]',
-  "assert_cmd",
-  "predicates",
+  "miette-console",
+  "\ninsta = ",
+  "\nconsole = ",
+  "\ndemand = ",
+  "\nserde = ",
+  "\nserde_json = ",
+  "\nrstest = ",
+  "\npretty_assertions = ",
+  "\ntempfile = ",
+  "\nassert_cmd = ",
+  "\npredicates = ",
+  '"fancy"',
   "[build-dependencies]",
 ]
-"mise.toml" = ["[tasks.cli]", "[tasks.setup]", "[tasks.man]", "--locked"]
+"mise.toml" = ["[tasks.cli]", "[tasks.setup]", "[tasks.man]", "[tasks.snapshots]", "--locked"]
 ".github/workflows/publish-release.yaml" = [
   "matrix",
   "Package the Unix binaries",

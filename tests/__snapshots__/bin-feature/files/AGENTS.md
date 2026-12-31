@@ -34,8 +34,8 @@ Dependencies point inward. Nothing in the library knows a command exists.
 says what. Ideally naming the failure it prevents. A comment that restates the
 code is worse than none.
 
-**Errors are typed and actionable.** `thiserror` for the library, `miette` at
-the binary edge. A diagnostic must carry the two things the user does not
+**Errors are typed and actionable.** `thiserror` and `miette`'s `Diagnostic` for the
+library, `miette-console` to render at the binary edge. A diagnostic must carry the two things the user does not
 already know: what specifically failed, and what to do about it. Diagnostic
 codes are `gated_example::<module>::<kind>`, and a code is a public identifier
 users grep for — renaming one is a breaking change.

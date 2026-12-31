@@ -28,7 +28,8 @@ new or existing — and keeps them updatable with `git tpl update`.
 | **Changelog** | `cliff.toml` — Conventional Commits, emoji sections, no `v` tag prefix |
 | **Release** | gh-ship: `ship.yaml`, `prepare-release.yaml`, `publish-release.yaml` |
 | **Docs** | optional Zensical site + `docs.yaml` deploying to GitHub Pages |
-| **Crate** | `Cargo.toml` metadata, `[profile.release]`, a `thiserror`/`miette` skeleton, optional `cargo-binstall` metadata |
+| **Crate** | `Cargo.toml` metadata, `[profile.release]`, a `thiserror`/`miette` skeleton, a `clap` CLI with coloured help and `miette-console` diagnostics for binaries, optional `cargo-binstall` metadata |
+| **Snapshot tests** | optional `insta` dev-dependency and a `mise snapshots` task |
 | **Man pages** | optional `build.rs` (clap_mangen + clap_complete) and a `mise man` task |
 | **Archive** | optional `<crate>_<tag>_<asset>.tar.gz` per Unix target in the native package layout (`bin/`, `share/doc`, man pages, completions, `lib/systemd/user`), built reproducibly, and a systemd user unit skeleton |
 | **Packaging** | optional Homebrew formula / AUR `-bin` PKGBUILD, each with its own release-triggered workflow |
@@ -49,7 +50,7 @@ rendered before `kind` existed.
 | `kind` | Renders | Does not render |
 |---|---|---|
 | `binary` | `src/main.rs`, `src/cli.rs`, `src/error.rs` (private to the binary), CLI dependencies, per-target release assets, binary packaging | `src/lib.rs`, any public library API, an explicit `[lib]` |
-| `library` | `src/lib.rs`, `src/error.rs`, a release workflow that only publishes to crates.io | `src/main.rs`, CLI modules and dependencies (`clap`, `console`, `demand`), `bin_name`, `targets`, `man_pages`, `archive`, `service`, `homebrew`, `aur`, `[[bin]]` |
+| `library` | `src/lib.rs`, `src/error.rs`, a release workflow that only publishes to crates.io | `src/main.rs`, CLI modules and dependencies (`clap`, `miette-console`), `bin_name`, `targets`, `man_pages`, `archive`, `service`, `homebrew`, `aur`, `[[bin]]` |
 | `library+binary` | both, with the binary a thin CLI over the library | |
 | `workspace` | a virtual manifest with `[workspace.package]` and `[workspace.dependencies]` | a root `src/`, root targets and anything binary-specific |
 
@@ -62,7 +63,7 @@ Answered at `init`, stored in `.config/git.tpl.toml`, reused on every update.
 
 `crate`, `description`, `owner`, `author`, `copyright_holder`, `copyright_year`,
 `kind`, `keywords`, `categories`, `msrv`, `msrv_version`, `publish`, `docs`,
-`docs_accent`, `logos`, `mbx`.
+`docs_accent`, `logos`, `mbx`, `insta`.
 
 Only asked when the shape contains a binary (`binary`, `library+binary`):
 `bin_name`, `bin_feature` (`library+binary` only), `man_pages`, `archive`, `service`, `targets`, `homebrew`,
@@ -105,6 +106,11 @@ A few of these deserve a note:
   build, test, run and install command enables the feature. Depending on the
   library then never compiles clap. Users install the binary with
   `cargo install <crate> --features cli`.
+
+- **`insta`** adds [insta](https://insta.rs) as a dev-dependency (a workspace
+  dependency for `workspace`), the `mise snapshots` review task and the matching
+  `.gitignore` rule. It is off by default. Other test helpers have no question
+  because they need no setup: add them with `cargo add --dev`.
 
 - **`targets`** is a `multi_choice` over `data/targets.toml`, which also carries
   the runner, asset name, `cross` flag and executable extension each target

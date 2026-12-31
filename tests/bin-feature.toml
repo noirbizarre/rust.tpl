@@ -29,7 +29,8 @@ targets = ["x86_64-unknown-linux-musl", "aarch64-apple-darwin"]
 files = ["src/lib.rs", "src/main.rs", "src/cli.rs", "build.rs"]
 
 [expect.contains]
-"Cargo.toml" = ["[[bin]]", 'required-features = ["cli"]', "[features]", '"miette/fancy"']
+"Cargo.toml" = ["[[bin]]", 'required-features = ["cli"]', "[features]", '"dep:miette-console"']
+"src/cli.rs" = ["styles = STYLES", "max_term_width = 100"]
 "README.md" = ["cargo install --locked gated-example --features cli"]
 "mise.toml" = [
   'run = "cargo build --locked --features cli"',
@@ -50,6 +51,21 @@ files = ["src/lib.rs", "src/main.rs", "src/cli.rs", "build.rs"]
   "mbx build --locked --features cli --message-format=json",
 ]
 
+[expect.lacks]
+"Cargo.toml" = [
+  "\ninsta = ",
+  "\nconsole = ",
+  "\ndemand = ",
+  "\nserde = ",
+  "\nserde_json = ",
+  "\nrstest = ",
+  "\npretty_assertions = ",
+  "\ntempfile = ",
+  "\nassert_cmd = ",
+  "\npredicates = ",
+  '"fancy"',
+]
+
 [commands]
 rendered = [
   "mise trust mise.toml",
@@ -63,7 +79,7 @@ rendered = [
   "cargo check --locked --no-default-features",
   '''bash -euo pipefail -c '
     tree=$(cargo tree --locked --no-default-features -e normal,build --prefix none)
-    ! grep -Eq "^(clap|clap_mangen|clap_complete|console|demand) " <<< "$tree"
+    ! grep -Eq "^(clap|clap_mangen|clap_complete|console|miette-console) " <<< "$tree"
   ' ''',
   # prek requires files to be git-tracked
   "git init -q",

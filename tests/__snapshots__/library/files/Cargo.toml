@@ -52,19 +52,11 @@ strip = true
 # favour of the project if `git tpl update` ever touches it.
 
 [dependencies]
-# Errors & diagnostics. `thiserror` for typed errors inside the library,
-# `miette` to render them at the binary edge.
+# Errors & diagnostics. `thiserror` for typed errors, `miette` for the help
+# and codes they carry.
 thiserror = "2"
-# No `fancy` feature: that is the binary's terminal rendering, and a library
-# should leave it to whoever links it.
+# No terminal rendering: a library should leave it to whoever links it.
 miette = "7"
 
-# Configuration & serialisation
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
-
 [dev-dependencies]
-tempfile = "3"
-insta = { version = "1", features = ["filters"] }
-rstest = "0.29"
-pretty_assertions = "1"
+# Add the test helpers the project needs, for example `cargo add --dev rstest`.

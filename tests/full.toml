@@ -15,6 +15,7 @@ bin_name = "full-example"
 kind = "library+binary"
 msrv = true
 mbx = true
+insta = true
 msrv_version = "1.88"
 man_pages = true
 archive = true
@@ -86,7 +87,11 @@ files = [
   "[package.metadata.binstall.overrides.aarch64-pc-windows-msvc]",
   "[build-dependencies]",
   "clap_mangen",
+  'miette-console = "0.1"',
+  'insta = { version = "1", features = ["filters"] }',
 ]
+".gitignore" = ["*.snap.new"]
+"src/cli.rs" = ["styles = STYLES", "max_term_width = 100"]
 # The MSRV job reads this value from Cargo.toml, so the two have to
 # agree — and they are rendered from different answers in different files.
 ".github/workflows/ci.yaml" = [
@@ -138,7 +143,7 @@ files = [
   "run: ./.github/actions/setup-windows/verify.ps1",
 ]
 "zensical.toml" = ['accent = "deep orange"', 'logo = "images/icon.svg"', 'favicon = "images/icon.svg"']
-"mise.toml" = ["docs:build", "lint:md", 'rumdl check .', 'tools = { rumdl = "0.4.5" }', "[tasks.man]", 'mr_boxington = true', 'mr-boxington = "latest"', 'version = "stable"', '# --- begin project-specific tools ---', '# --- end project-specific tools ---']
+"mise.toml" = ["[tasks.snapshots]", "docs:build", "lint:md", 'rumdl check .', 'tools = { rumdl = "0.4.5" }', "[tasks.man]", 'mr_boxington = true', 'mr-boxington = "latest"', 'version = "stable"', '# --- begin project-specific tools ---', '# --- end project-specific tools ---']
 ".config/rumdl.toml" = [
   'exclude = ["./CHANGELOG.md"]',
   "# https://rumdl.dev/md013/\n[MD013]",
@@ -150,7 +155,7 @@ files = [
   "# https://rumdl.dev/md041/\n  \"MD041\"",
   "# https://rumdl.dev/md060/\n  \"MD060\"",
 ]
-"CONTRIBUTING.md" = ["Mise's postinstall hook installs both", "Settings → Pages", "**GitHub Actions**", "Onboard `noirbizarre/full-example` to Codecov", "Trusted Publishing", "owner `noirbizarre`, repository `full-example`", "`publish-release.yaml`, and environment `release`"]
+"CONTRIBUTING.md" = ["`mise snapshots`", "Mise's postinstall hook installs both", "Settings → Pages", "**GitHub Actions**", "Onboard `noirbizarre/full-example` to Codecov", "Trusted Publishing", "owner `noirbizarre`, repository `full-example`", "`publish-release.yaml`, and environment `release`"]
 # Regression tripwire for the bot-contributor filter: `github.contributors`
 # is unfiltered by `commit_parsers`, so without this every bot with a merged
 # PR — dependabot, the release bot — would be credited as a first-timer.
@@ -195,6 +200,18 @@ files = [
 ".github/workflows/aur.yaml" = ["full-example-bin"]
 
 [expect.lacks]
+"Cargo.toml" = [
+  "\nconsole = ",
+  "\ndemand = ",
+  "\nserde = ",
+  "\nserde_json = ",
+  "\nrstest = ",
+  "\npretty_assertions = ",
+  "\ntempfile = ",
+  "\nassert_cmd = ",
+  "\npredicates = ",
+  '"fancy"',
+]
 "README.md" = ['src="docs/images/icon.svg"', '<h1 align="center">full-example</h1>']
 "docs/index.md" = ['src="images/icon.svg"', "# full-example"]
 "CONTRIBUTING.md" = ["prek install", "commitlint"]

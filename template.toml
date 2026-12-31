@@ -141,6 +141,12 @@ prompt = "Use Mr Boxington (mbx) for Cargo builds?"
 help = "Adds local caching and compilation scheduling using native mise integration"
 default = false
 
+[questions.insta]
+type = "boolean"
+prompt = "Use insta for snapshot tests?"
+help = "Adds `insta` to the dev-dependencies and a `mise run snapshots` task"
+default = false
+
 [questions.msrv]
 type = "boolean"
 prompt = "Declare and enforce an MSRV?"
@@ -150,6 +156,7 @@ default = true
 [questions.msrv_version]
 type = "string"
 prompt = "Minimum supported Rust version"
+help = "A project with a binary needs 1.88 or newer, because `miette-console` does."
 when = "{{ msrv }}"
 default = "1.88"
 pattern = "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
