@@ -98,7 +98,7 @@ files = [
   "run: mise run lint", "run: mise run ship:validate",
   "run: mise run cover --profile ci --lcov --output-path lcov.info",
   "jdx/mise-action@v5",
-  "jdx/mr-boxington-action@v1", "run: mbx check --locked --all-targets", "mbx build --locked", "cache-generation: lint-v1", "cache-generation: pr-build-${{ matrix.build.target }}-v1",
+  "jdx/mr-boxington-action@v1", "run: mbx check --locked\n", "mbx build --locked", "cache-generation: lint-v1", "cache-generation: pr-build-${{ matrix.build.target }}-v1",
   "🧓 MSRV", "rust-version", "id-token: write", "  prerelease:", "name: 🚀 Development prerelease", "ref: ${{ github.sha }}", "if: github.event_name == 'pull_request'",
   "    uses: ./.github/workflows/publish-release.yaml\n    # Environment secrets also require forwarding across workflow_call.\n    secrets: inherit\n    with:",
   "      matrix:\n        build:\n          - { label: linux-amd64, target: x86_64-unknown-linux-gnu, runner: ubuntu-latest, cross: true }",

@@ -2,6 +2,10 @@
 **/*.rs.bk
 *.pdb
 
+# A library leaves its lockfile out of Git, so fresh CI checkouts resolve the
+# latest compatible dependencies.
+/Cargo.lock
+
 # Coverage and test-report output
 lcov.info
 junit.xml

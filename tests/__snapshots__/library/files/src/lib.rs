@@ -1,7 +1,7 @@
 //! A library without a binary
 //!
 //! Add the crate-level overview here: what the library offers and a short
-//! usage example, which `cargo test` then runs as a doc test.
+//! usage example, which `mise run test:doc` then runs as a doc test.
 
 // miette's `Diagnostic` payloads carry source text and spans, which puts most
 // error variants past clippy's 128-byte `Result` threshold. The lint is right

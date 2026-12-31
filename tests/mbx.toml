@@ -24,14 +24,14 @@ docs = false
 "CONTRIBUTING.md" = ["mise exec -- cargo build", "Library-only projects", "scheduler", "To undo", "all pull requests only restore"]
 ".github/workflows/ci.yaml" = [
   "jdx/mise-action@v5",
-  "jdx/mr-boxington-action@", "run: mbx check --all-targets",
+  "jdx/mr-boxington-action@", "run: mbx check\n", "run: mise run test:doc",
   "uses: ./.github/actions/setup-windows\n        if: runner.os == 'Windows'",
   "run: ./.github/actions/setup-windows/verify.ps1",
 ]
 ".github/actions/setup-windows/action.yaml" = [
   "$temp.FullName", "@('TMP', 'TEMP', 'TMPDIR')", '$env:GITHUB_ENV',
 ]
-".github/workflows/publish-release.yaml" = ["jdx/mr-boxington-action@", "backend: local", "mbx publish --locked"]
+".github/workflows/publish-release.yaml" = ["jdx/mr-boxington-action@", "backend: local", "run: mbx publish\n"]
 
 [expect.lacks]
 "mise.toml" = ["MBX_GC_AUTO", "[wrappers.cargo]", "mbx setup", 'postinstall = "mbx', "mbx build", "mbx clean", "--locked"]

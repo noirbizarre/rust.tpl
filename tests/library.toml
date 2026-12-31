@@ -48,9 +48,10 @@ files = [
 "README.md" = ["cargo add library-example"]
 # crates.io is the whole release: no build matrix to wait for.
 ".github/workflows/publish-release.yaml" = ["Publish to crates.io"]
-".github/workflows/ci.yaml" = ["run: mise run lint", "run: mise run cover --profile ci --lcov --output-path lcov.info", "run: mise run ship:validate", "run: cargo check --all-targets"]
-"mise.toml" = ['run = "cargo build"', 'run = "cargo nextest run"', 'run = "cargo clippy --all-targets --all-features -- -D warnings"', "raw_args = true\nrun = \"cargo llvm-cov nextest\""]
-"CONTRIBUTING.md" = ["Library-only projects", "Leave `Cargo.lock` uncommitted", "cargo update"]
+".github/workflows/ci.yaml" = ["run: mise run lint", "run: mise run cover --profile ci --lcov --output-path lcov.info", "run: mise run ship:validate", "run: cargo check\n", "run: mise run test:doc"]
+".gitignore" = ["/Cargo.lock"]
+"mise.toml" = ['run = "cargo build"', 'run = "cargo test --doc"', 'run = "cargo nextest run"', 'run = "cargo clippy --all-targets --all-features -- -D warnings"', "raw_args = true\nrun = \"cargo llvm-cov nextest\""]
+"CONTRIBUTING.md" = ["Library-only projects", "Leave `Cargo.lock` uncommitted", "git rm --cached Cargo.lock", "cargo update", "`mise test:doc`", "`mise ship:validate`"]
 
 [expect.lacks]
 "Cargo.toml" = [
@@ -71,6 +72,7 @@ files = [
   "\npredicates = ",
   '"fancy"',
   "[build-dependencies]",
+  "Release binaries",
 ]
 "mise.toml" = ["[tasks.cli]", "[tasks.setup]", "[tasks.man]", "[tasks.snapshots]", "--locked"]
 ".github/workflows/publish-release.yaml" = [
@@ -80,9 +82,13 @@ files = [
   "needs: [build",
   "  resolve:",
   "  crates:",
+  "publish --locked",
+  "rolling channel",
+  "binary uploads",
 ]
+".github/ship.yml" = ["development builds"]
 "AGENTS.md" = ["main.rs", "cli.rs"]
-"CONTRIBUTING.md" = ["mise run cli", "attach the binaries"]
+"CONTRIBUTING.md" = ["mise run cli", "attach the binaries", "cross-build"]
 "README.md" = ["--help", "cargo install", "Or download a binary"]
 ".github/workflows/ci.yaml" = ["tag: development", "build-release.yaml", "cargo clippy", "cargo llvm-cov nextest", "run: gh ship validate", "--locked"]
 
@@ -95,6 +101,18 @@ rendered = [
     test -f Cargo.lock
   ' ''',
   "mise test",
+  # A documentation example that does not compile has to fail the task.
+  '''bash -euo pipefail -c '
+    mise run test:doc
+    cp src/lib.rs lib.rs.orig
+    printf "%s\n" "/// \`\`\`" "/// missing();" "/// \`\`\`" "pub fn broken_example() {}" >> src/lib.rs
+    if output=$(mise run test:doc 2>&1); then
+      printf "%s\n" "test:doc unexpectedly passed with a broken example" >&2
+      exit 1
+    fi
+    [[ "$output" == *"cannot find function"* ]]
+    mv lib.rs.orig src/lib.rs
+  ' ''',
   '''bash -euo pipefail -c '
     mise run build
     output=$(mise run build 2>&1)

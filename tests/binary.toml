@@ -69,11 +69,12 @@ files = [
   "\npredicates = ",
   '"fancy"',
 ]
-"mise.toml" = ["[tasks.snapshots]"]
+"mise.toml" = ["[tasks.snapshots]", "test:doc"]
+".gitignore" = ["/Cargo.lock"]
 "src/main.rs" = ["binary_example::"]
 "AGENTS.md" = ["├── lib.rs"]
 "README.md" = ["cargo add"]
-".github/workflows/ci.yaml" = ["tag: development", "prerelease: true", "cargo clippy", "cargo llvm-cov nextest", "run: gh ship validate"]
+".github/workflows/ci.yaml" = ["tag: development", "prerelease: true", "cargo clippy", "cargo llvm-cov nextest", "run: gh ship validate", "test:doc"]
 ".github/workflows/publish-release.yaml" = ["inputs.build", "inputs.tag", "inputs.prerelease", "needs.resolve", "  crates:", "build-release.yaml"]
 
 [commands]

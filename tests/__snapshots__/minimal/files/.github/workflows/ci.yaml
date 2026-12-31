@@ -56,8 +56,8 @@ jobs:
 
       - uses: mozilla-actions/sccache-action@v0.0.11
 
-      # Tool versions come from mise.toml + mise.lock, so CI runs exactly
-      # what `mise run default` runs locally. No pinned mise version: an
+      # Tool versions come from mise.toml + mise.lock, so CI uses the same
+      # tool versions as a local run. No pinned mise version: an
       # incompatibility should surface here, not only on a contributor's
       # machine running whatever they already have.
       - uses: jdx/mise-action@v5
@@ -169,6 +169,10 @@ jobs:
         with:
           directory: target/nextest/ci
           report_type: test_results
+
+      # nextest, which the coverage step runs, does not run documentation tests.
+      - name: Run documentation tests
+        run: mise run test:doc
 
   # Link every target on PRs without paying release optimization/LTO costs.
   build:

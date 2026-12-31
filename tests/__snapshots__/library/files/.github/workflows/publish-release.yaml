@@ -30,7 +30,7 @@ env:
   MISE_NO_HOOKS: "1"
   RUSTUP_MAX_RETRIES: "10"
   RUSTFLAGS: -D warnings
-  # gh-ship runs on the version tag; main CI publishes to the rolling channel.
+  # gh-ship runs on the version tag.
   TAG: ${{ startsWith(inputs.ref || github.ref, 'refs/tags/') && github.ref_name || vars.PRERELEASE_NAME || 'development' }}
 
 jobs:
@@ -57,7 +57,7 @@ jobs:
         if: startsWith(inputs.ref || github.ref, 'refs/tags/')
       - uses: Swatinem/rust-cache@v2
         if: startsWith(inputs.ref || github.ref, 'refs/tags/')
-      # Last: an irreversible crates.io publication must follow successful binary uploads.
+      # A crates.io publication cannot be undone.
       - name: Check whether this version is already published
         id: existing
         if: startsWith(inputs.ref || github.ref, 'refs/tags/')
@@ -74,6 +74,6 @@ jobs:
         if: startsWith(inputs.ref || github.ref, 'refs/tags/') && steps.existing.outputs.published == 'false'
       - name: Publish to crates.io
         if: startsWith(inputs.ref || github.ref, 'refs/tags/') && steps.existing.outputs.published == 'false'
-        run: cargo publish --locked
+        run: cargo publish
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

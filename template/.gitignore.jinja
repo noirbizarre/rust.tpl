@@ -1,6 +1,12 @@
 /target
 **/*.rs.bk
 *.pdb
+{%- if not (has_bin or is_workspace) %}
+
+# A library leaves its lockfile out of Git, so fresh CI checkouts resolve the
+# latest compatible dependencies.
+/Cargo.lock
+{%- endif %}
 
 # Coverage and test-report output
 lcov.info
