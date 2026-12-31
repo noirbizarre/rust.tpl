@@ -130,7 +130,8 @@ rendered = [
     cargo new -q --lib --vcs none crates/library
     sed -i "s#\"crates/example\"#\"crates/example\", \"crates/library\"#" Cargo.toml
     cargo generate-lockfile
-    output=$(mise run test:doc 2>&1)
+    # CI forces colors, and the escape codes would split the text matched below.
+    output=$(CARGO_TERM_COLOR=never mise run test:doc 2>&1)
     [[ "$output" == *"Doc-tests library"* ]]
     rm -rf crates/library
     mv Cargo.toml.orig Cargo.toml
