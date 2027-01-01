@@ -1,0 +1,19 @@
+message = """
+Binaries now have `--color` and `--no-color` options instead of \
+`--color auto|always|never`. Replace `--color always` with `--color`, \
+`--color never` with `--no-color`, and remove `--color auto`, in scripts and \
+documentation that run your binary. \
+`console-colors` 0.3 provides the options and the parsing, so `src/main.rs` no \
+longer has this code and `tests/color.rs` is removed. \
+Update `console-colors` and `miette-console` to 0.3 together: with two versions of \
+`console-colors`, error reports ignore the options. \
+If your project keeps its own `--color` option with a value, do not use \
+`console_colors::parse` or `exit_with_clap_error`, which read `--color never` as \
+`--color`. Keep your parsing, and convert the value with `.into()` for \
+`set_color_choice`. \
+If your project has a build script that compiles `src/cli.rs`, add \
+`console-colors` with its `clap` feature to `[build-dependencies]`. \
+After merging, run `cargo check` to update `Cargo.lock`, because the mise tasks \
+use `--locked`. \
+Projects without a binary need no change.\
+"""

@@ -25,12 +25,11 @@ publish = true
 targets = ["x86_64-unknown-linux-gnu"]
 
 [expect]
-absent = ["src/lib.rs", ".github/workflows/build-release.yaml", ".github/workflows/publish-main.yaml", ".github/scripts/publish-main.py"]
+absent = ["src/lib.rs", "tests/color.rs", ".github/workflows/build-release.yaml", ".github/workflows/publish-main.yaml", ".github/scripts/publish-main.py"]
 files = [
   "src/main.rs",
   "src/cli.rs",
   "src/error.rs",
-  "tests/color.rs",
   "build.rs",
   "Cargo.toml",
   ".github/workflows/publish-release.yaml",
@@ -44,8 +43,8 @@ files = [
   "[package.metadata.binstall]",
   "clap",
   "[build-dependencies]",
-  'miette-console = "0.2"',
-  'console-colors = "0.2"',
+  'miette-console = "0.3"',
+  'console-colors = { version = "0.3", features = ["clap"] }',
 ]
 "src/cli.rs" = ["styles = STYLES", "max_term_width = 100"]
 # The binary does not depend on a library crate that does not exist.
@@ -112,16 +111,29 @@ rendered = [
     [[ "$(help FORCE_COLOR=1)" == *"$colored"* ]]
     [[ "$(help NO_COLOR=1 FORCE_COLOR=1)" != *$(printf "\033")* ]]
   ' ''',
+  # Help and argument errors follow the options, which win over the environment.
+  '''bash -euo pipefail -c '
+    bx() { env -u NO_COLOR -u FORCE_COLOR -u CLICOLOR_FORCE "$@" 2>&1; }
+    escape=$(printf "\033")
+    [[ "$(bx NO_COLOR=1 target/debug/bx --color --help)" == *"$escape"* ]]
+    [[ "$(bx FORCE_COLOR=1 target/debug/bx --help --no-color)" != *"$escape"* ]]
+    ! colored=$(bx target/debug/bx --color --unknown)
+    ! plain=$(bx FORCE_COLOR=1 target/debug/bx --no-color --unknown)
+    [[ "$colored" == *--unknown* && "$colored" == *"$escape"* ]]
+    [[ "$plain" == *--unknown* && "$plain" != *"$escape"* ]]
+    ! both=$(bx target/debug/bx --color run --no-color)
+    [[ "$both" == *"cannot be used with"* ]]
+  ' ''',
   # The rendered `run` never fails, so make it fail to check that error reports
-  # follow `--color` too.
+  # follow the options too.
   '''bash -euo pipefail -c '
     cp src/main.rs main.rs.orig
     sed -i "/^fn run()/,/^}/s/Ok(())/Err(error::Error::Io { path: \"probe\".into(), source: std::io::Error::other(\"probe\") })/" src/main.rs
     cargo build --locked
     report() { env -u NO_COLOR -u FORCE_COLOR -u CLICOLOR_FORCE "$@" 2>&1 || true; }
     escape=$(printf "\033")
-    always=$(report target/debug/bx --color always run)
-    never=$(report FORCE_COLOR=1 target/debug/bx run --color never)
+    always=$(report target/debug/bx --color run)
+    never=$(report FORCE_COLOR=1 target/debug/bx run --no-color)
     [[ "$always" == *probe* && "$always" == *"$escape"* ]]
     [[ "$never" == *probe* && "$never" != *"$escape"* ]]
     # Copied rather than moved: an older timestamp would keep the modified build.

@@ -29,7 +29,6 @@ absent = [
   ".github/scripts/publish-main.py",
   "src/main.rs",
   "src/cli.rs",
-  "tests/color.rs",
   "build.rs",
   ".github/workflows/homebrew.yaml",
   ".github/workflows/aur.yaml",
