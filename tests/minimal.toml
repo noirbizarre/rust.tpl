@@ -64,6 +64,7 @@ files = [
   "src/main.rs",
   "src/lib.rs",
   "src/cli.rs",
+  "tests/color.rs",
   "src/error.rs",
   ".editorconfig",
   ".config/rumdl.toml",

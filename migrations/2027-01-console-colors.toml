@@ -1,0 +1,13 @@
+message = """
+Projects with a binary now have a `--color auto|always|never` option, and \
+`console-colors` decides when help, argument errors and error reports have color. \
+`miette-console` 0.2 changes the rules for error reports: `NO_COLOR` wins over \
+`FORCE_COLOR`, and `FORCE_COLOR=0` disables color. \
+If your project already has a `--color` option, keep it and convert its value to \
+`console_colors::ColorChoice` for `set_color_choice`. \
+If your project uses `console`, give it the detected result at the start of `main`: \
+https://github.com/noirbizarre/console-colors/blob/0.2.1/examples/console.rs. \
+After merging, run `cargo check` to update `Cargo.lock`, because the mise tasks \
+use `--locked`. \
+Projects without a binary need no change.\
+"""

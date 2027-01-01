@@ -38,6 +38,12 @@ pub struct Cli {
     #[arg(short, long, global = true, action = clap::ArgAction::Count)]
     pub verbose: u8,
 
+    /// When to use color.
+    // Clap's type rather than the one of `console-colors`: a build script can
+    // compile this file, and would then need that crate too.
+    #[arg(long, global = true, value_name = "WHEN", default_value = "auto")]
+    pub color: clap::ColorChoice,
+
     /// The subcommand to run.
     #[command(subcommand)]
     pub command: Command,

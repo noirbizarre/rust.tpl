@@ -80,7 +80,9 @@ miette = "7"
 # CLI
 clap = { version = "4", features = ["derive", "env", "wrap_help"] }
 # Renders the diagnostics in the terminal, in place of miette's `fancy` feature.
-miette-console = "0.1"
+miette-console = "0.2"
+# Decides when help, errors and diagnostics are colored, from `--color` and the environment.
+console-colors = "0.2"
 
 [dev-dependencies]
 # Add the test helpers the project needs, for example `cargo add --dev rstest`.
