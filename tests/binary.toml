@@ -30,6 +30,7 @@ files = [
   "src/main.rs",
   "src/cli.rs",
   "src/error.rs",
+  "tests/color.rs",
   "build.rs",
   "Cargo.toml",
   ".github/workflows/publish-release.yaml",
@@ -43,7 +44,8 @@ files = [
   "[package.metadata.binstall]",
   "clap",
   "[build-dependencies]",
-  'miette-console = "0.1"',
+  'miette-console = "0.2"',
+  'console-colors = "0.2"',
 ]
 "src/cli.rs" = ["styles = STYLES", "max_term_width = 100"]
 # The binary does not depend on a library crate that does not exist.
@@ -104,9 +106,27 @@ rendered = [
     [[ "$output" != *"sources up-to-date, skipping"* ]]
   ' ''',
   '''bash -euo pipefail -c '
-    help() { env -u NO_COLOR -u CLICOLOR_FORCE "$@" target/debug/bx --help; }
-    help CLICOLOR_FORCE=1 | grep -qF "$(printf "\033[1m\033[36m")"
-    ! help NO_COLOR=1 | grep -q "$(printf "\033")"
+    help() { env -u NO_COLOR -u FORCE_COLOR -u CLICOLOR_FORCE "$@" target/debug/bx --help; }
+    colored=$(printf "\033[1m\033[36m")
+    [[ "$(help CLICOLOR_FORCE=1)" == *"$colored"* ]]
+    [[ "$(help FORCE_COLOR=1)" == *"$colored"* ]]
+    [[ "$(help NO_COLOR=1 FORCE_COLOR=1)" != *$(printf "\033")* ]]
+  ' ''',
+  # The rendered `run` never fails, so make it fail to check that error reports
+  # follow `--color` too.
+  '''bash -euo pipefail -c '
+    cp src/main.rs main.rs.orig
+    sed -i "/^fn run()/,/^}/s/Ok(())/Err(error::Error::Io { path: \"probe\".into(), source: std::io::Error::other(\"probe\") })/" src/main.rs
+    cargo build --locked
+    report() { env -u NO_COLOR -u FORCE_COLOR -u CLICOLOR_FORCE "$@" 2>&1 || true; }
+    escape=$(printf "\033")
+    always=$(report target/debug/bx --color always run)
+    never=$(report FORCE_COLOR=1 target/debug/bx run --color never)
+    [[ "$always" == *probe* && "$always" == *"$escape"* ]]
+    [[ "$never" == *probe* && "$never" != *"$escape"* ]]
+    # Copied rather than moved: an older timestamp would keep the modified build.
+    cp main.rs.orig src/main.rs
+    rm main.rs.orig
   ' ''',
   # prek requires files to be git-tracked
   "git init -q",

@@ -26,10 +26,10 @@ docs = false
 targets = ["x86_64-unknown-linux-musl", "aarch64-apple-darwin"]
 
 [expect]
-files = ["src/lib.rs", "src/main.rs", "src/cli.rs", "build.rs"]
+files = ["src/lib.rs", "src/main.rs", "src/cli.rs", "build.rs", "tests/color.rs"]
 
 [expect.contains]
-"Cargo.toml" = ["[[bin]]", 'required-features = ["cli"]', "[features]", '"dep:miette-console"']
+"Cargo.toml" = ["[[bin]]", 'required-features = ["cli"]', "[features]", '"dep:miette-console"', '"dep:console-colors"']
 "src/cli.rs" = ["styles = STYLES", "max_term_width = 100"]
 "README.md" = ["cargo install --locked gated-example --features cli"]
 "mise.toml" = [
@@ -76,10 +76,10 @@ rendered = [
   "test -x target/debug/gated-example",
   "mise run man",
   "test -f dist/man/gated-example.1",
-  "cargo check --locked --no-default-features",
+  "cargo check --locked --no-default-features --all-targets",
   '''bash -euo pipefail -c '
     tree=$(cargo tree --locked --no-default-features -e normal,build --prefix none)
-    ! grep -Eq "^(clap|clap_mangen|clap_complete|console|miette-console) " <<< "$tree"
+    ! grep -Eq "^(clap|clap_mangen|clap_complete|console|console-colors|miette-console) " <<< "$tree"
   ' ''',
   # prek requires files to be git-tracked
   "git init -q",

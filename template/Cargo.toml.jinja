@@ -156,20 +156,24 @@ miette = "7"
 # CLI: optional, enabled by the `{{ bin_feature }}` feature only.
 clap = { version = "4", features = ["derive", "env", "wrap_help"], optional = true }
 # Renders the diagnostics in the terminal, in place of miette's `fancy` feature.
-miette-console = { version = "0.1", optional = true }
+miette-console = { version = "0.2", optional = true }
+# Decides when help, errors and diagnostics are colored, from `--color` and the environment.
+console-colors = { version = "0.2", optional = true }
 {%- elif has_bin %}
 
 # CLI
 clap = { version = "4", features = ["derive", "env", "wrap_help"] }
 # Renders the diagnostics in the terminal, in place of miette's `fancy` feature.
-miette-console = "0.1"
+miette-console = "0.2"
+# Decides when help, errors and diagnostics are colored, from `--color` and the environment.
+console-colors = "0.2"
 {%- endif %}
 {%- if bin_feature %}
 
 [features]
 default = []
 # Everything only the binary needs. Add its future dependencies here too.
-{{ bin_feature }} = ["dep:clap", "dep:miette-console"{% if man_pages %}, "dep:clap_mangen", "dep:clap_complete"{% endif %}]
+{{ bin_feature }} = ["dep:clap", "dep:miette-console", "dep:console-colors"{% if man_pages %}, "dep:clap_mangen", "dep:clap_complete"{% endif %}]
 {%- endif %}
 
 [dev-dependencies]
