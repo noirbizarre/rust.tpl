@@ -6,6 +6,7 @@
 
 use clap::builder::styling::{AnsiColor, Effects, Styles};
 use clap::{Parser, Subcommand};
+use console_colors::ColorArgs;
 
 /// The colours of `--help`. Clap's defaults are only bold and underlined.
 ///
@@ -33,11 +34,9 @@ pub struct Cli {
     #[arg(short, long, global = true, action = clap::ArgAction::Count)]
     pub verbose: u8,
 
-    /// When to use color.
-    // Clap's type rather than the one of `console-colors`: a build script can
-    // compile this file, and would then need that crate too.
-    #[arg(long, global = true, value_name = "WHEN", default_value = "auto")]
-    pub color: clap::ColorChoice,
+    /// The `--color` and `--no-color` options.
+    #[command(flatten)]
+    pub color: ColorArgs,
 
     /// The subcommand to run.
     #[command(subcommand)]

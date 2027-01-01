@@ -88,9 +88,9 @@ miette = "7"
 # CLI: optional, enabled by the `cli` feature only.
 clap = { version = "4", features = ["derive", "env", "wrap_help"], optional = true }
 # Renders the diagnostics in the terminal, in place of miette's `fancy` feature.
-miette-console = { version = "0.2", optional = true }
-# Decides when help, errors and diagnostics are colored, from `--color` and the environment.
-console-colors = { version = "0.2", optional = true }
+miette-console = { version = "0.3", optional = true }
+# Decides when help, errors and diagnostics are colored, from the options and the environment.
+console-colors = { version = "0.3", features = ["clap"], optional = true }
 
 [features]
 default = []
@@ -101,8 +101,9 @@ cli = ["dep:clap", "dep:miette-console", "dep:console-colors", "dep:clap_mangen"
 # Add the test helpers the project needs, for example `cargo add --dev rstest`.
 
 [build-dependencies]
-# Same derive feature as [dependencies]' `clap`, since build.rs recompiles
-# src/cli.rs from scratch rather than linking against the library crate.
+# Same features as [dependencies]' `clap` and `console-colors`, since build.rs
+# recompiles src/cli.rs from scratch rather than linking against the library crate.
 clap = { version = "4", features = ["derive", "env", "wrap_help"], optional = true }
 clap_mangen = { version = "0.3", features = ["env"], optional = true }
 clap_complete = { version = "4", optional = true }
+console-colors = { version = "0.3", features = ["clap"], optional = true }

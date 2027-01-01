@@ -60,7 +60,6 @@ files = [
   ".editorconfig",
   ".config/rumdl.toml",
   "build.rs",
-  "tests/color.rs",
   ".github/workflows/homebrew.yaml",
   ".github/workflows/aur.yaml",
   "packaging/homebrew/full-example.rb",
@@ -88,8 +87,8 @@ files = [
   "[package.metadata.binstall.overrides.aarch64-pc-windows-msvc]",
   "[build-dependencies]",
   "clap_mangen",
-  'miette-console = "0.2"',
-  'console-colors = "0.2"',
+  'miette-console = "0.3"',
+  'console-colors = { version = "0.3", features = ["clap"] }',
   'insta = { version = "1", features = ["filters"] }',
 ]
 ".gitignore" = ["*.snap.new"]

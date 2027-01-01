@@ -28,7 +28,7 @@ new or existing — and keeps them updatable with `git tpl update`.
 | **Changelog** | `cliff.toml` — Conventional Commits, emoji sections, no `v` tag prefix |
 | **Release** | gh-ship: `ship.yaml`, `prepare-release.yaml`, `publish-release.yaml` |
 | **Docs** | optional Zensical site + `docs.yaml` deploying to GitHub Pages |
-| **Crate** | `Cargo.toml` metadata, `[profile.release]`, a `thiserror`/`miette` skeleton, a `clap` CLI with coloured help, `miette-console` diagnostics and a `--color` option that both follow for binaries, optional `cargo-binstall` metadata |
+| **Crate** | `Cargo.toml` metadata, `[profile.release]`, a `thiserror`/`miette` skeleton, a `clap` CLI with coloured help, `miette-console` diagnostics and `--color`/`--no-color` options that both follow for binaries, optional `cargo-binstall` metadata |
 | **Snapshot tests** | optional `insta` dev-dependency and a `mise snapshots` task |
 | **Man pages** | optional `build.rs` (clap_mangen + clap_complete) and a `mise man` task |
 | **Archive** | optional `<crate>_<tag>_<asset>.tar.gz` per Unix target in the native package layout (`bin/`, `share/doc`, man pages, completions, `lib/systemd/user`), built reproducibly, and a systemd user unit skeleton |
@@ -49,8 +49,8 @@ rendered before `kind` existed.
 
 | `kind` | Renders | Does not render |
 |---|---|---|
-| `binary` | `src/main.rs`, `src/cli.rs`, `src/error.rs` (private to the binary), `tests/color.rs`, CLI dependencies, per-target release assets, binary packaging | `src/lib.rs`, any public library API, an explicit `[lib]` |
-| `library` | `src/lib.rs`, `src/error.rs`, a release workflow that only publishes to crates.io | `src/main.rs`, `tests/color.rs`, CLI modules and dependencies (`clap`, `miette-console`, `console-colors`), `bin_name`, `targets`, `man_pages`, `archive`, `service`, `homebrew`, `aur`, `[[bin]]` |
+| `binary` | `src/main.rs`, `src/cli.rs`, `src/error.rs` (private to the binary), CLI dependencies, per-target release assets, binary packaging | `src/lib.rs`, any public library API, an explicit `[lib]` |
+| `library` | `src/lib.rs`, `src/error.rs`, a release workflow that only publishes to crates.io | `src/main.rs`, CLI modules and dependencies (`clap`, `miette-console`, `console-colors`), `bin_name`, `targets`, `man_pages`, `archive`, `service`, `homebrew`, `aur`, `[[bin]]` |
 | `library+binary` | both, with the binary a thin CLI over the library | |
 | `workspace` | a virtual manifest with `[workspace.package]` and `[workspace.dependencies]` | a root `src/`, root targets and anything binary-specific |
 
